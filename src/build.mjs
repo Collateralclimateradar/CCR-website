@@ -5,7 +5,7 @@ import en from './content.en.mjs';
 import ar from './content.ar.mjs';
 
 // The public contact address. Rebuild after changing it.
-const CONTACT_EMAIL = 'Climatecollateralradar@gmail.com';
+const CONTACT_EMAIL = 'collateralclimateradar@gmail.com';
 
 const map = JSON.parse(readFileSync(new URL('./map.json', import.meta.url)));
 
