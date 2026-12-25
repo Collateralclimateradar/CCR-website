@@ -58,7 +58,8 @@ const seg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1];
   const u = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
   return Math.hypot(p[0] - a[0] - u * dx, p[1] - a[1] - u * dy); };
 const toCoast = (p) => Math.min(...coastUaeC.flatMap((c) => c.slice(1).map((q, i) => seg(p, c[i], q))));
-const SURGE = 13;                                          // points this close to the shore are marked exposed
+// The emirate of each point below, in order, looked up once in the platform's own emirate boundaries.
+const EMIRATES = 'AD AD AD AD AD AD AD AD DU DU DU DU DU DU DU DU SH DU UQ SH SH UQ RK RK RK RK FU FU SH FU AD AD AD AD AD AD AD AD AD AD AD AD SH RK SH'.split(' ');
 const towns = [[54.42, 24.42, 6], [54.75, 24.35, 3], [55.2, 25.08, 7], [55.35, 25.2, 5], [55.5, 25.38, 5], [55.95, 25.75, 4], [56.33, 25.15, 4],
   [55.72, 24.2, 5], [53.7, 23.7, 3], [52.7, 24.12, 2], [53.75, 23.12, 2], [55.85, 25.28, 3]];
 const points = [];
@@ -66,7 +67,7 @@ for (const [lon, lat, n] of towns) for (let k = 0, tries = 0; k < n && tries < 4
   const p = project([lon + (rnd() - 0.5) * 0.44, lat + (rnd() - 0.5) * 0.4]);
   if (!inside(p) || points.some((q) => Math.hypot(q.x - p[0], q.y - p[1]) < 19)) continue;
   const d = toCoast(p); if (d < 4) continue;
-  points.push({ x: +p[0].toFixed(1), y: +p[1].toFixed(1), exposed: d < SURGE }); k++;
+  points.push({ x: +p[0].toFixed(1), y: +p[1].toFixed(1), emirate: EMIRATES[points.length] }); k++;
 }
 const at = (lon, lat) => project([lon, lat]).map((v) => +v.toFixed(1));
 const out = {
@@ -78,4 +79,4 @@ const out = {
     gulf: at(53.1, 25.3), oman: at(57.35, 24.75), uae: at(54.68, 23.5) },
 };
 writeFileSync(new URL('./map.json', import.meta.url), JSON.stringify(out));
-console.log(JSON.stringify(out).length, 'bytes', points.length, 'points', points.filter((p) => p.exposed).length, 'exposed', out.radar, out.places);
+console.log(JSON.stringify(out).length, 'bytes', points.length, 'points', out.radar, out.places);

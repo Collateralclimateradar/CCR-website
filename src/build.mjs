@@ -16,18 +16,22 @@ const missing = [...new Set([...enKeys, ...arKeys])].filter((k) => !enKeys.inclu
 if (missing.length) throw new Error('Content mismatch: ' + missing.join(', '));
 
 // Six invented properties. Every figure on the page is worked out from these.
-// hazards: flood, coastal, extreme heat. rate: fall in value in the scenario, %.
+// rate: fall in value in the scenario, %. In Mizan it depends on the flood zone and type of the property, not on the emirate.
 const LEVELS = ['low', 'moderate', 'high', 'very_high'];
+// The platform screens at emirate level, so a level belongs to an emirate and never to one property.
+// Invented levels: flood, coastal, extreme heat.
+const HAZARDS = { AD: [0, 2, 2], DU: [1, 3, 2], SH: [0, 0, 0], UQ: [0, 0, 0], RK: [1, 1, 1], FU: [1, 1, 1] };
+const top = (emirate) => Math.max(...HAZARDS[emirate]);
 const props = [
-  { ref: 'L-104', type: 'apartment', place: 'dubai', at: [1466, 893], value: 4e6, loan: 3.4e6, hazards: [1, 3, 2], rate: 30 },
-  { ref: 'L-118', type: 'villa', place: 'rak', at: [1590, 768], value: 6e6, loan: 4.8e6, hazards: [2, 2, 2], rate: 25 },
-  { ref: 'L-121', type: 'hotel', place: 'abudhabi', at: [1356, 1010], value: 24e6, loan: 18e6, hazards: [0, 3, 2], rate: 30 },
-  { ref: 'L-133', type: 'warehouse', place: 'alain', at: [1546, 1030], value: 9e6, loan: 6e6, hazards: [0, 0, 2], rate: 0 },
-  { ref: 'L-140', type: 'commercial', place: 'dubai', at: [1500, 884], value: 12e6, loan: 7e6, hazards: [1, 1, 1], rate: 10 },
-  { ref: 'L-152', type: 'villa', place: 'alain', at: [1570, 1058], value: 3e6, loan: 2.2e6, hazards: [0, 0, 1], rate: 0 },
+  { ref: 'L-104', type: 'apartment', place: 'dubai', at: [1466, 893], value: 4e6, loan: 3.4e6, emirate: 'DU', rate: 30 },
+  { ref: 'L-118', type: 'villa', place: 'rak', at: [1590, 768], value: 6e6, loan: 4.8e6, emirate: 'RK', rate: 25 },
+  { ref: 'L-121', type: 'hotel', place: 'abudhabi', at: [1356, 1010], value: 24e6, loan: 18e6, emirate: 'AD', rate: 30 },
+  { ref: 'L-133', type: 'warehouse', place: 'alain', at: [1546, 1030], value: 9e6, loan: 6e6, emirate: 'AD', rate: 0 },
+  { ref: 'L-140', type: 'commercial', place: 'dubai', at: [1500, 884], value: 12e6, loan: 7e6, emirate: 'DU', rate: 10 },
+  { ref: 'L-152', type: 'villa', place: 'alain', at: [1570, 1058], value: 3e6, loan: 2.2e6, emirate: 'AD', rate: 0 },
 ].map((p) => {
   const after = (p.value * (100 - p.rate)) / 100;
-  return { ...p, after, gap: Math.max(0, p.loan - after) };
+  return { ...p, hazards: HAZARDS[p.emirate], after, gap: Math.max(0, p.loan - after) };
 });
 const sum = (f) => props.reduce((a, p) => a + f(p), 0);
 const T = { value: sum((p) => p.value), loan: sum((p) => p.loan), after: sum((p) => p.after), gap: sum((p) => p.gap), gapBefore: sum((p) => Math.max(0, p.loan - p.value)) };
@@ -56,9 +60,9 @@ function page(c) {
   const where = (p) => t(c.app.places[p.place]);
   const label = (k, dx, dy, end) => `<text x="${map.places[k][0] + dx}" y="${map.places[k][1] + dy}" text-anchor="${end !== rtl ? 'end' : 'start'}">${t(c.places[k])}</text>`;
 
-  const points = map.points.map((p, i) => {
+  const points = map.points.map((p) => {
     const v = inland(p.x, p.y);
-    const l = p.exposed ? (i % 3 ? 3 : 2) : v < 60 ? 1 + (i % 4 === 0) : i % 5 === 0 ? 1 : 0;
+    const l = top(p.emirate);
     return `<g transform="translate(${p.x} ${p.y})"><circle class="pt-base" r="3.4" /><circle class="pt l${l}" data-v="${v.toFixed(0)}" r="${[4.6, 5.4, 6.4, 7.6][l]}" /></g>`;
   }).join('');
   const heroMap = `<svg viewBox="1135 660 640 620" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(c.hero.mapAlt)}">
@@ -120,9 +124,9 @@ function page(c) {
             <ol>${B.tasks.map(([h, p, a], i) => `<li><div><p class="task-h">${t(h)} ${i ? '' : `<span class="badge bad-b">${t(B.urgent)}</span>`}</p><p class="box-p">${t(p)}</p></div><span class="fake-btn${i ? '' : ' pri'}" aria-hidden="true">${t(a)}</span></li>`).join('')}</ol></div>`;
   const audit = `<div class="card audit"><p class="box-h">${t(A.h)} <span class="badge warn">${t(c.app.demo)}</span></p><ul>${A.items.map(([h, who, at]) => `<li><p class="task-h">${t(h)}</p><p class="box-p">${t(who)} <bdi class="num">${at}</bdi></p></li>`).join('')}</ul></div>`;
 
-  const top = plan[0], K = c.trust;
+  const first = plan[0], K = c.trust;
   const mk = (s) => `<mark>${s}</mark>`;
-  const facts = [`${what(top)}<small>${where(top)}</small>`, mk(pct(top.rate)), mk(aed(top.gap)), t(K.first)];
+  const facts = [`${what(first)}<small>${where(first)}</small>`, mk(pct(first.rate)), mk(aed(first.gap)), t(K.first)];
   const navLinks = Object.entries(c.nav).map(([id, text]) => `<li><a href="#${id}"><span>${t(text)}</span></a></li>`).join('');
   const dep = c.security;
 
@@ -228,7 +232,7 @@ function page(c) {
           <button class="switch" type="button" role="switch" aria-checked="true" hidden><span class="knob" aria-hidden="true"></span><span>${t(K.sw)}</span><b data-on="${esc(K.on)}" data-off="${esc(K.off)}">${t(K.on)}</b></button></div>
         <div class="demo">
           <div class="demo-a"><p class="box-h">${t(K.left)}</p><dl>${K.rows.map((r, i) => `<div><dt>${t(r)}</dt><dd>${facts[i]}</dd></div>`).join('')}</dl></div>
-          <div class="demo-b" aria-live="polite"><p class="box-h">${t(K.right)}</p><div class="words-on"><p class="say">${fill(K.words, { pct: mk(pct(top.rate)), gap: mk(aed(top.gap)) })}</p><p class="box-p">${t(K.hint)}</p></div><p class="words-off">${t(K.offText)}</p></div>
+          <div class="demo-b" aria-live="polite"><p class="box-h">${t(K.right)}</p><div class="words-on"><p class="say">${fill(K.words, { pct: mk(pct(first.rate)), gap: mk(aed(first.gap)) })}</p><p class="box-p">${t(K.hint)}</p></div><p class="words-off">${t(K.offText)}</p></div>
           <p class="fine">${t(K.note)}</p>
         </div>
       </div>

@@ -12,9 +12,9 @@ export default {
   hero: {
     pitch: "CCR screens a bank's real-estate loan collateral for climate risk, shows which loans are no longer fully covered after a climate stress test, and helps the bank decide which loans to review first.",
     second: 'See how it works',
-    mapAlt: 'Map of the UAE coast with example properties. A gold wave, taken from the CCR logo, passes over the coast and colours each property by climate hazard level, from low to very high.',
+    mapAlt: 'Map of the UAE coast with example properties. A gold wave, taken from the CCR logo, passes over the coast and colours the properties by the climate hazard level of their emirate, from low to very high.',
     legend: 'Climate hazard level',
-    note: 'Illustration with example points, not real properties.',
+    note: 'Example points and levels, not real properties. All properties in an emirate get the same level.',
     replay: 'Replay',
   },
   places: { gulf: 'Arabian Gulf', uae: 'United Arab Emirates', abudhabi: 'Abu Dhabi', dubai: 'Dubai', rak: 'Ras Al Khaimah', fujairah: 'Fujairah', alain: 'Al Ain' },
@@ -29,7 +29,7 @@ export default {
     ],
     flow: [
       ['The bank brings', 'Its collateral and loan records: where each property is, what it is worth, and the loan it secures.'],
-      ['CCR works out', 'The climate hazard at each location, the fall in value after a shock, and the part of the loan left uncovered.'],
+      ['CCR works out', 'The climate hazard levels of each property’s emirate, the fall in value after a shock, and the part of the loan left uncovered.'],
       ['The team gets', 'An ordered list of loans to review first, with every number behind it.'],
     ],
   },
@@ -43,11 +43,11 @@ export default {
     h: 'How it works',
     p: 'Follow the same six example properties through three screens.',
     steps: [
-      { h: 'Screen', p: "CCR assesses each property's exposure to climate hazards, based on where it stands. Each level has its own shade, from low to very high.", side: 'A low level is never shown in green, because low does not mean safe.' },
-      { h: 'Stress-test', p: 'Mizan, Arabic for “balance”, applies a climate shock and weighs each property against its loan. Some loans stay covered. Others do not.', side: 'Every figure is calculated by CCR.' },
+      { h: 'Screen', p: "CCR finds the climate hazard levels for each property's emirate, from low to very high. Screening is at emirate level, so all properties in the same emirate get the same levels.", side: 'A low level is never shown in green, because low does not mean safe.' },
+      { h: 'Stress-test', p: 'Mizan, Arabic for “balance”, applies a climate shock and weighs each property against its loan. The fall in value depends on the property’s type and flood zone, using rates your bank supplies. Some loans stay covered. Others do not.', side: 'Every figure is calculated by CCR.' },
       { h: 'Prioritize', p: 'The coverage plan puts the uncovered loans in order, so your team knows which to review first.', side: 'It is a review-priority tool, never a demand on any customer.' },
     ],
-    note: 'The screens are redrawn from the platform with invented properties and rates. They do not describe real buildings or real results.',
+    note: 'The screens are redrawn from the platform with invented properties, hazard levels and rates. They do not describe real buildings or real results.',
   },
   app: {
     org: 'Organization', orgName: 'Example bank', demo: 'Demo', aed: 'AED {n}',
@@ -75,7 +75,7 @@ export default {
   cap: {
     h: 'What your team gets',
     items: [
-      ['Climate screening', "Assesses each property's exposure to hazards like flooding and storm surge, based on its location."],
+      ['Climate screening', "Shows the level of hazards like flooding and storm surge for each property, based on its emirate."],
       ['Portfolio map', 'Every property and its risk level on a map of the UAE.'],
       ['Stress test, “Mizan”', 'Models how a climate shock lowers collateral value, and which loans fall below full coverage.'],
       ['Coverage plan', 'A prioritized list of which uncovered loans to review first. Never a demand on any customer.'],
@@ -94,7 +94,7 @@ export default {
     list: [
       { h: 'Full isolation between banks', p: "No bank can see another bank's data." },
       { h: 'Append-only audit trail', p: 'Entries are added, never edited or removed.' },
-      { h: 'Names are never sent to the AI', p: 'Borrower and owner names are kept out of everything Climate Guard AI receives.' },
+      { h: 'CCR does not send names to the AI', p: 'The platform does not send borrower or owner names to Climate Guard AI. The goal your staff write for a coverage plan is sent as written, so they should not put names in it.' },
     ],
   },
   who: {
@@ -114,7 +114,7 @@ export default {
       ['Where does our data live?', "That depends on how you deploy. With the cloud service, your data is fully isolated from every other bank's. With on-premise, CCR and its database are installed inside your bank's own network."],
       ['Can we run it on-premise?', "Yes. CCR can be deployed inside your bank's own network."],
       ['Does the coverage plan require customers to do anything?', 'No. It tells your team which loans to review first. It is never a demand on a customer, and what happens after a review is your bank’s decision.'],
-      ['Is borrower information shared with the AI?', 'Borrower and owner names are never sent to the AI.'],
+      ['Is borrower information shared with the AI?', 'The platform does not send borrower or owner names to the AI. One thing is sent as your staff write it: the goal for a coverage plan. They should not put names in it.'],
     ],
   },
   contact: { h: 'See CCR on a walkthrough with your team', p: 'Email us to arrange a demo. Tell us your role, and whether you are considering cloud or on-premise.', subject: 'CCR demo request', note: 'This site has no forms and no trackers.', founders: 'The founders', people: [['Moussa Mohamed', 'Founder and CEO'], ['Moustafa Mohamed', 'Co-founder']] },
