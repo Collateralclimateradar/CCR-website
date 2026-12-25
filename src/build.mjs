@@ -43,7 +43,7 @@ function page(c) {
           <g class="depths"><g class="d3"><use href="#others" /><use href="#uae" /></g><g class="d2"><use href="#others" /><use href="#uae" /></g><g class="d1"><use href="#others" /><use href="#uae" /></g></g>
           <use class="land-other" href="#others" /><use class="land-uae" href="#uae" />
           <g clip-path="url(#clip-uae)"><use class="surge" href="#coast" /></g>
-          <use class="border" href="#border" /><use class="coast" href="#coast" />
+          <use class="border" href="#border" />${map.coastUae.split('M').filter(Boolean).map((d) => `<path class="coast" d="M${d}" />`).join('')}
           <g class="graticule">${map.lons.map(([, x]) => `<path d="M${x} -400V2000" />`).join('')}${map.lats.map(([, y]) => `<path d="M-1200 ${y}H3600" />`).join('')}</g>
           <g class="rings">${[160, 320, 480].map((r) => `<circle cx="${map.radar[0]}" cy="${map.radar[1]}" r="${r}" />`).join('')}</g>
           <g class="points">${pts}</g>
@@ -67,6 +67,24 @@ function page(c) {
             </li>`).join('');
 
   const mini = `<svg class="fig fig-map" viewBox="1290 700 420 215" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="depths"><g class="d2"><use href="#others" /><use href="#uae" /></g><g class="d1"><use href="#others" /><use href="#uae" /></g></g><use class="land-other" href="#others" /><use class="land-uae" href="#uae" /><use class="border" href="#border" /><use class="coast" href="#coast" />${map.points.map((p) => `<circle class="${p.exposed ? 'hot' : 'cool'}" cx="${p.x}" cy="${p.y}" r="${p.exposed ? 5 : 3.6}" />`).join('')}</svg>`;
+
+  // Problem scene. Drawn in its end state; site.js scrubs it from calm sea to surge.
+  const rtl = c.dir === 'rtl', gx = rtl ? 92 : 468;
+  const scene = `<svg class="scene" viewBox="0 0 560 400" role="img" aria-label="${esc(c.problem.alt)}">
+            <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#f6dbe7" /><rect width="2.6" height="7" fill="#a3195b" /></pattern><clipPath id="clip-scene"><rect width="376" height="360" /></clipPath></defs>
+            <g transform="${rtl ? 'translate(560 0) scale(-1 1)' : ''}"><g clip-path="url(#clip-scene)">
+              <path class="s-house" d="M196 176h92v104h-92zM248 140h76v140h-76zM188 170h64v8h-64zM242 133h90v8h-90z" />
+              <path class="s-glass" d="M208 196h28v22h-28zM262 156h20v26h-20zM292 156h20v26h-20zM262 202h50v22h-50z" />
+              <path class="s-palm" d="M352 282q-6-50 2-92M354 190q-22-14-34 4M354 190q-8-24-28-20M354 190q4-24 24-20M354 190q22-12 30 8M354 190q-12 6-14 24M354 190q14 6 14 24" />
+              <g class="s-water"><path d="M-10 244q12-7 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0V480H-10Z" /><path class="s-line" d="M-10 244q12-7 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0" /></g>
+              <path class="s-ground" d="M0 344C70 338 110 300 176 280H376V360H0Z" />
+            </g></g>
+            <path class="s-base" d="M${rtl ? 0 : 400} 360H${rtl ? 160 : 560}" />
+            <rect class="s-value" x="${gx - 32}" y="210" width="64" height="150" /><rect class="s-gap" x="${gx - 32}" y="150" width="64" height="60" fill="url(#hatch)" />
+            <path class="s-loan" d="M${gx - 62} 150H${gx + 62}" />
+            <text x="${gx}" y="50">${t(c.board.loan)}</text><path class="s-lead" d="M${gx + 50} 60V146" />
+            <text x="${gx}" y="386">${t(c.board.value)}</text>
+          </svg>`;
 
   const section = `<svg class="fig fig-section" viewBox="0 0 320 215" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
               <path class="surge-water" d="M0 128H176L150 150 0 190Z" /><path class="sea" d="M0 156H138L100 215H0Z" /><path class="surge-line" d="M0 128H214" />
@@ -114,6 +132,9 @@ function page(c) {
   </script>
   <script src="assets/js/gsap.min.js" defer></script>
   <script src="assets/js/Flip.min.js" defer></script>
+  <script src="assets/js/ScrollTrigger.min.js" defer></script>
+  <script src="assets/js/SplitText.min.js" defer></script>
+  <script src="assets/js/DrawSVGPlugin.min.js" defer></script>
   <script src="assets/js/site.js" defer></script>
 </head>
 <body>
@@ -158,7 +179,8 @@ function page(c) {
     <section class="problem" aria-labelledby="problem-h">
       <div class="wrap problem-in">
         <h2 id="problem-h">${t(c.problem.h)}</h2>
-        <div>${c.problem.p.map((p) => `<p>${t(p)}</p>`).join('')}</div>
+        <div class="problem-text">${c.problem.p.map((p) => `<p>${t(p)}</p>`).join('')}</div>
+        <figure>${scene}<figcaption>${t(c.problem.note)}</figcaption></figure>
       </div>
     </section>
 
@@ -166,7 +188,7 @@ function page(c) {
       <div class="wrap">
         <h2 id="how-h">${t(c.how.h)}</h2>
         <div class="how-in">
-          <ol class="steps">${c.how.steps.map((s, i) => `<li data-step="${i}"><h3><span aria-hidden="true">${i + 1}</span>${t(s.h)}</h3><p>${t(s.p)}</p></li>`).join('')}</ol>
+          <ol class="steps"><li class="rail" aria-hidden="true"><i></i></li>${c.how.steps.map((s, i) => `<li data-step="${i}"><h3><span aria-hidden="true">${i + 1}</span>${t(s.h)}</h3><p>${t(s.p)}</p></li>`).join('')}</ol>
           <div class="board-col">
             <div class="board" data-step="0" data-ok="${esc(c.board.ok)}" data-under="${esc(c.board.under)}" data-review="${esc(c.board.review)}" data-s0="${esc(c.board.summary[0])}" data-snone="${esc(c.board.summary.none)}" data-ssome="${esc(c.board.summary.some)}">
               <h3>${t(c.board.h)}</h3>
@@ -190,7 +212,12 @@ function page(c) {
       <div class="wrap">
         <h2 id="trust-h">${t(c.trust.h)}</h2>
         <p class="trust-lead">${t(c.trust.p)}</p>
-        <dl>${c.trust.cols.map((x) => `<div><dt>${t(x.h)}</dt><dd>${t(x.p)}</dd></div>`).join('')}</dl>
+        <div class="split-demo">
+          <div class="demo-top"><h3>${t(c.trust.demo.h)}</h3><button type="button" class="switch" role="switch" aria-checked="true" hidden><span>${t(c.trust.demo.sw)}</span><i aria-hidden="true"></i><b aria-hidden="true" data-on="${esc(c.trust.demo.on)}" data-off="${esc(c.trust.demo.off)}">${t(c.trust.demo.on)}</b></button></div>
+          <div class="demo-calc"><h4>${t(c.trust.demo.left)}</h4><dl>${c.trust.demo.rows.map(([a, b], i) => `<div${i === 2 ? ' class="hot"' : ''}><dt>${t(a)}</dt><dd>${t(b)}</dd></div>`).join('')}</dl></div>
+          <div class="demo-words"><h4>${t(c.trust.demo.right)}</h4><div aria-live="polite"><p class="words">${t(c.trust.demo.words)}</p><p class="words-off">${t(c.trust.demo.offText)}</p></div></div>
+        </div>
+        <p class="demo-note">${t(c.trust.demo.note)}</p>
       </div>
     </section>
 

@@ -24,6 +24,6 @@ The build stops if the two languages do not have the same text keys.
 
 ## Third-party parts, all stored in this repository
 
-- GSAP and its Flip plugin (GSAP standard licence, free for commercial use)
+- GSAP with Flip, ScrollTrigger, SplitText and DrawSVG (GSAP standard licence, free for commercial use)
 - Markazi Text and Mada fonts (SIL Open Font License, in `assets/fonts/`)
 - Coastline and borders from Natural Earth (public domain), prepared by `src/geo.mjs`

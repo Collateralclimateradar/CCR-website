@@ -19,6 +19,7 @@ export default {
   },
   places: { gulf: 'Arabian Gulf', uae: 'United Arab Emirates', abudhabi: 'Abu Dhabi', dubai: 'Dubai', rak: 'Ras Al Khaimah', fujairah: 'Fujairah', alain: 'Al Ain' },
   problem: {
+    alt: 'Drawing: water rises around a house by the sea, and the property value drops below the loan amount.', note: 'Illustration, not to scale.',
     h: 'A loan can stay the same while its cover shrinks.',
     p: ['A flood or storm surge can lower what a property is worth. The loan secured against it does not change, so a loan that was fully covered may no longer be.', 'Across a whole portfolio, the bank has to know which loans those are, and which to act on first.'],
   },
@@ -43,11 +44,14 @@ export default {
   trust: {
     h: 'CCR computes, AI explains.',
     p: "Every number comes from CCR's own calculations. Climate Guard AI 1.0 puts those numbers into words, and never invents a figure.",
-    cols: [
-      { h: 'CCR', p: 'Calculates exposure, collateral value after a shock, and coverage.' },
-      { h: 'Climate Guard AI 1.0', p: 'Explains the results in plain language, using only the figures CCR gives it.' },
-      { h: 'With AI switched off', p: 'The platform still works in full. You lose the wording, not the numbers.' },
-    ],
+    demo: {
+      h: 'See the split on one example loan', sw: 'Climate Guard AI', on: 'On', off: 'Off',
+      left: 'Calculated by CCR', right: 'Explained by Climate Guard AI 1.0',
+      rows: [['Property', 'Waterfront apartment'], ['Exposure', 'High'], ['After the shock', 'Below full coverage'], ['Review order', 'First']],
+      words: 'This waterfront apartment has high exposure. After the climate shock, its value falls below the loan amount, so the loan is first in the review order.',
+      offText: 'The explanation is off. Every result is still here, unchanged.',
+      note: 'An invented example, for illustration. The platform works in full with AI switched off.',
+    },
   },
   cap: {
     h: 'What your team gets',

@@ -8,6 +8,8 @@
   const gsap = window.gsap;
   const canMove = () => gsap && !calm.matches;
   root.classList.add('js');
+  const plugins = ['Flip', 'ScrollTrigger', 'SplitText', 'DrawSVGPlugin'].map((n) => window[n]).filter(Boolean);
+  if (gsap) gsap.registerPlugin(...plugins);
 
   /* Menu */
   const menuBtn = $('.menu-btn'), nav = $('#nav');
@@ -45,11 +47,18 @@
   const replay = $('.replay');
   let show;
   const reveal = () => root.classList.remove('pre');
+  function playHeadline() {
+    if (!canMove() || !window.SplitText) return;
+    // Lines, never letters: splitting letters would break Arabic joins.
+    const split = SplitText.create('.hero h1', { type: 'lines', mask: 'lines', linesClass: 'line' });
+    gsap.from(split.lines, { yPercent: 130, duration: 0.9, stagger: 0.1, ease: 'power3.out', onComplete: () => split.revert() });
+  }
   function playSweep() {
     if (!canMove()) { reveal(); return; }
     show?.progress(1).kill();
     const pts = $$('.hero .pt'), alerts = $$('.hero .alert');
-    show = gsap.timeline({ onComplete: () => gsap.set([...pts, ...alerts, '.surge', '.depths g', '.sweep'], { clearProps: 'all' }) });
+    show = gsap.timeline({ onComplete: () => gsap.set([...pts, ...alerts, '.surge', '.hero .coast', '.depths g', '.sweep'], { clearProps: 'all' }) });
+    if (window.DrawSVGPlugin) show.fromTo('.hero .coast', { drawSVG: '0%' }, { drawSVG: '100%', duration: 1.5, ease: 'power2.inOut' }, 0);
     show
       .fromTo('.hero .depths > g', { strokeWidth: 0 }, { strokeWidth: (i) => [120, 66, 24][i], duration: 1.3, stagger: 0.12, ease: 'power2.out' }, 0)
       .fromTo('.sweep', { rotation: 0 }, { rotation: 360, duration: TURN, ease: 'none' }, 0.5)
@@ -61,7 +70,8 @@
       .fromTo(alerts, { scale: 0, svgOrigin: '0 0' }, { scale: 1, duration: 0.5, stagger: 0.05, ease: 'power3.out' }, 0.5 + TURN + 0.2);
     reveal();
   }
-  playSweep();
+  // Wait briefly for the fonts, so the headline is split where it really wraps.
+  Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 900))]).then(() => { playSweep(); playHeadline(); });
   const syncReplay = () => { replay.hidden = !canMove(); if (calm.matches) show?.progress(1); };
   syncReplay(); calm.addEventListener('change', syncReplay);
   replay.addEventListener('click', playSweep);
@@ -70,7 +80,6 @@
   const board = $('.board'), list = $('.loans', board), loans = $$('.loan', board);
   const slider = $('#shock'), shockBox = $('.shock', board), tabs = $$('.tabs button', board), summary = $('.summary', board);
   const Flip = window.Flip;
-  if (gsap && Flip) gsap.registerPlugin(Flip);
   $('.tabs', board).hidden = false;
   let step = 0, shock = 0, used = false, tween;
 
@@ -124,7 +133,34 @@
   const steps = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (e.isIntersecting && side.matches) go(+e.target.dataset.step);
   }), { rootMargin: '-40% 0px -58% 0px' });
-  $$('.steps li').forEach((li) => steps.observe(li));
+  $$('.steps li[data-step]').forEach((li) => steps.observe(li));
+
+  /* Scroll-linked: the surge scene and the line beside the steps.
+     Both follow the scrollbar; nothing is pinned or hijacked. */
+  if (gsap && window.ScrollTrigger) {
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '.scene', start: 'top 70%', end: 'bottom 75%', scrub: 0.6 } })
+        .from('.s-water', { y: 92, duration: 1 }, 0)
+        .from('.s-value', { scaleY: 250 / 150, transformOrigin: '50% 100%', duration: 1 }, 0)
+        .from('.s-gap', { scaleY: 0, transformOrigin: '50% 0%', duration: 0.6 }, 0.4);
+    });
+    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 901px)', () => {
+      gsap.from('.rail i', { scaleY: 0, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top 40%', end: 'bottom 75%', scrub: 0.4 } });
+    });
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+  }
+
+  /* AI on or off: the words go, the results stay */
+  const sw = $('.switch'), demo = $('.split-demo');
+  sw.hidden = false;
+  sw.addEventListener('click', () => {
+    const on = sw.getAttribute('aria-checked') !== 'true';
+    sw.setAttribute('aria-checked', on);
+    $('b', sw).textContent = on ? $('b', sw).dataset.on : $('b', sw).dataset.off;
+    demo.classList.toggle('ai-off', !on);
+    if (canMove()) gsap.fromTo($(on ? '.words' : '.words-off', demo), { opacity: 0 }, { opacity: 1, duration: 0.3, overwrite: true });
+  });
 
   /* Mizan: the balance tips once, when it comes into view */
   const mizan = $('.fig-mizan');
