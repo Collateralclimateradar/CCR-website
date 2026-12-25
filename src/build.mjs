@@ -11,106 +11,123 @@ const map = JSON.parse(readFileSync(new URL('./map.json', import.meta.url)));
 
 // Both languages must have exactly the same keys.
 const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v, `${p}${k}.`) : [`${p}${k}`]));
-const missing = [...new Set([...keys(en), ...keys(ar)])].filter((k) => !keys(en).includes(k) || !keys(ar).includes(k));
+const [enKeys, arKeys] = [keys(en), keys(ar)];
+const missing = [...new Set([...enKeys, ...arKeys])].filter((k) => !enKeys.includes(k) || !arKeys.includes(k));
 if (missing.length) throw new Error('Content mismatch: ' + missing.join(', '));
 
-const W = 2400, H = 1600;
-const pc = (v, of) => `${+((v / of) * 100).toFixed(3)}%`;
+// Six invented properties. Every figure on the page is worked out from these.
+// hazards: flood, coastal, extreme heat. rate: fall in value in the scenario, %.
+const LEVELS = ['low', 'moderate', 'high', 'very_high'];
+const props = [
+  { ref: 'L-104', type: 'apartment', place: 'dubai', at: [1466, 893], value: 4e6, loan: 3.4e6, hazards: [1, 3, 2], rate: 30 },
+  { ref: 'L-118', type: 'villa', place: 'rak', at: [1590, 768], value: 6e6, loan: 4.8e6, hazards: [2, 2, 2], rate: 25 },
+  { ref: 'L-121', type: 'hotel', place: 'abudhabi', at: [1356, 1010], value: 24e6, loan: 18e6, hazards: [0, 3, 2], rate: 30 },
+  { ref: 'L-133', type: 'warehouse', place: 'alain', at: [1546, 1030], value: 9e6, loan: 6e6, hazards: [0, 0, 2], rate: 0 },
+  { ref: 'L-140', type: 'commercial', place: 'dubai', at: [1500, 884], value: 12e6, loan: 7e6, hazards: [1, 1, 1], rate: 10 },
+  { ref: 'L-152', type: 'villa', place: 'alain', at: [1570, 1058], value: 3e6, loan: 2.2e6, hazards: [0, 0, 1], rate: 0 },
+].map((p) => {
+  const after = (p.value * (100 - p.rate)) / 100;
+  return { ...p, after, gap: Math.max(0, p.loan - after) };
+});
+const sum = (f) => props.reduce((a, p) => a + f(p), 0);
+const T = { value: sum((p) => p.value), loan: sum((p) => p.loan), after: sum((p) => p.after), gap: sum((p) => p.gap), gapBefore: sum((p) => Math.max(0, p.loan - p.value)) };
+const plan = props.filter((p) => p.gap).sort((a, b) => b.gap - a.gap);
+
+// The hero wave runs along the coast. "v" is how far inland a point is from it.
+const WAVE = { x: 1440, y: 920, deg: -27 };
+const inland = (x, y) => { const r = (WAVE.deg * Math.PI) / 180; return -(x - WAVE.x) * Math.sin(r) + (y - WAVE.y) * Math.cos(r); };
+// The logo's own curve, repeated.
+const waveLine = (n, w, h) => { let d = `M${(-n * w) / 2} 0`; for (let i = 0; i < n; i++) d += `c${w * 0.157} ${-h} ${w * 0.307} ${-h} ${w * 0.5} 0s${w * 0.343} ${h} ${w * 0.5} 0`; return d; };
 
 function page(c) {
+  const rtl = c.dir === 'rtl';
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;').replace(/'/g, '’');
   // Latin product names keep their own direction inside Arabic text.
-  const t = (s) => c.lang === 'ar' ? esc(s).replace(/Climate Guard AI( 1\.0)?|CCR|Natural Earth/g, (m) => `<bdi lang="en">${m}</bdi>`) : esc(s);
+  const t = (s) => (rtl ? esc(s).replace(/Climate Guard AI( 1\.0)?|CCR|Natural Earth/g, (m) => `<bdi lang="en">${m}</bdi>`) : esc(s));
+  const n = (v) => new Intl.NumberFormat('en-GB').format(v);
+  const aed = (v) => `<span class="num">${t(c.app.aed).replace('{n}', `<bdi>${n(v)}</bdi>`)}</span>`;
+  const pct = (v) => `<bdi dir="ltr" class="num">${+v.toFixed(1)}%</bdi>`;
+  const fill = (s, o) => t(s).replace(/\{(\w+)\}/g, (_, k) => o[k]);
   const mail = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(c.contact.subject)}`;
-  const mark = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 20a13 13 0 0 1 26 0M9 20a7 7 0 0 1 14 0" /><path class="mark-water" d="M1 25q3.75-3 7.5 0t7.5 0 7.5 0 7.5 0" /><circle cx="16" cy="19" r="2.2" /></svg>`;
+  const logo = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#101D2B" /><path d="M5 13c2.2-1.8 4.3-1.8 7 0s4.8 1.8 7 0" fill="none" stroke="#D4B77A" stroke-width="2" stroke-linecap="round" /></svg>';
+  const level = (i) => `<span class="level"><i class="sw l${i}"></i>${t(c.levels[LEVELS[i]])}</span>`;
+  const legend = `<ul class="legend">${LEVELS.map((_, i) => `<li>${level(i)}</li>`).join('')}</ul>`;
+  const what = (p) => t(c.app.types[p.type]);
+  const where = (p) => t(c.app.places[p.place]);
+  const label = (k, dx, dy, end) => `<text x="${map.places[k][0] + dx}" y="${map.places[k][1] + dy}" text-anchor="${end !== rtl ? 'end' : 'start'}">${t(c.places[k])}</text>`;
 
-  const pts = map.points.map((p) => {
-    const a = (Math.atan2(p.x - map.radar[0], map.radar[1] - p.y) / (2 * Math.PI) + 1) % 1;
-    return `<g transform="translate(${p.x} ${p.y})"><g class="pt" data-a="${a.toFixed(3)}"><circle class="dot" /></g>${p.exposed ? '<g class="alert"><circle class="alert-ring" /><circle class="alert-dot" /></g>' : ''}</g>`;
+  const points = map.points.map((p, i) => {
+    const v = inland(p.x, p.y);
+    const l = p.exposed ? (i % 3 ? 3 : 2) : v < 60 ? 1 + (i % 4 === 0) : i % 5 === 0 ? 1 : 0;
+    return `<g transform="translate(${p.x} ${p.y})"><circle class="pt-base" r="3.4" /><circle class="pt l${l}" data-v="${v.toFixed(0)}" r="${[4.6, 5.4, 6.4, 7.6][l]}" /></g>`;
   }).join('');
-  const place = (k, dx, dy, cls = '', anchor = '') => `<text class="place ${cls}" x="${map.places[k][0]}" y="${map.places[k][1]}" dx="${dx}" dy="${dy}"${anchor ? ` text-anchor="${anchor}"` : ''}>${c.places[k]}</text>`;
-  // Physical anchoring: in RTL text, "start" is the right-hand end.
-  const L = c.dir === 'rtl' ? 'end' : 'start', R = c.dir === 'rtl' ? 'start' : 'end';
+  const heroMap = `<svg viewBox="1135 660 640 620" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(c.hero.mapAlt)}">
+          <path class="land-other" d="${map.landOther}" /><path class="land" d="${map.landUae}" /><path class="border" d="${map.border}" />
+          <g class="labels">${label('abudhabi', -16, -14, true)}${label('dubai', -16, -14, true)}${label('rak', -16, -12, true)}${label('fujairah', 16, 6, false)}</g>
+          ${points}
+          <g transform="translate(${WAVE.x} ${WAVE.y}) rotate(${WAVE.deg})"><g transform="translate(18 -140)"><path class="wave" d="${waveLine(3, 150, 20)}" /></g></g>
+        </svg>`;
 
-  const chart = `
-      <div class="chart" role="img" aria-label="${esc(c.hero.mapAlt)}">
-        <svg viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
-          <defs>
-            <path id="uae" d="${map.landUae}" /><path id="others" d="${map.landOther}" />
-            <path id="coast" d="${map.coastUae}" /><path id="border" d="${map.border}" />
-            <clipPath id="clip-uae"><use href="#uae" /></clipPath>
-          </defs>
-          <g class="depths"><g class="d3"><use href="#others" /><use href="#uae" /></g><g class="d2"><use href="#others" /><use href="#uae" /></g><g class="d1"><use href="#others" /><use href="#uae" /></g></g>
-          <use class="land-other" href="#others" /><use class="land-uae" href="#uae" />
-          <g clip-path="url(#clip-uae)"><use class="surge" href="#coast" /></g>
-          <use class="border" href="#border" />${map.coastUae.split('M').filter(Boolean).map((d) => `<path class="coast" d="M${d}" />`).join('')}
-          <g class="graticule">${map.lons.map(([, x]) => `<path d="M${x} -400V2000" />`).join('')}${map.lats.map(([, y]) => `<path d="M-1200 ${y}H3600" />`).join('')}</g>
-          <g class="rings">${[160, 320, 480].map((r) => `<circle cx="${map.radar[0]}" cy="${map.radar[1]}" r="${r}" />`).join('')}</g>
-          <g class="points">${pts}</g>
-          <g class="places">
-            ${place('gulf', 0, 0, 'water', 'middle')}
-            ${place('abudhabi', -14, -14, '', R)}${place('dubai', -14, -12, '', R)}${place('rak', -14, -10, '', R)}${place('fujairah', 16, 6, 'east', L)}${place('uae', 0, 0, 'country', 'middle')}
-          </g>
-        </svg>
-        <div class="sweep" style="left:${pc(map.radar[0] - 480, W)};top:${pc(map.radar[1] - 480, H)};width:${pc(960, W)}"></div>
-      </div>`;
+  // ---- The platform's own screens, redrawn ----
+  const screen = (active, title, sub, body) => `
+        <figure class="app" aria-label="${esc(title)}">
+          <div class="app-side" aria-hidden="true">
+            <p class="app-brand" lang="en" dir="ltr">${logo}<span><b>CCR</b>Collateral Climate Radar</span></p>
+            <ul>${c.app.nav.map((x, i) => `<li${i === active ? ' class="on"' : ''}>${t(x)}</li>`).join('')}</ul>
+            <p class="app-org">${t(c.app.org)}<b>${t(c.app.orgName)}</b></p>
+          </div>
+          <div class="app-main">
+            <div class="app-top" aria-hidden="true"><span class="app-lang" lang="${c.other.lang}">${c.app.lang}</span><span class="app-user"><i></i>${t(c.app.role)}</span></div>
+            <div class="app-page">
+              <div class="app-head"><p class="app-h">${t(title)} <span class="badge warn">${t(c.app.demo)}</span></p><p>${sub}</p></div>
+              ${body}
+            </div>
+          </div>
+        </figure>`;
 
-  const scale = `<div class="scale" aria-hidden="true"><div class="scale-in">${map.lons.map(([d, x]) => `<span style="left:${pc(x, W)}">${d}°E</span>`).join('')}</div></div>`;
+  const S = c.app.screen;
+  const counts = S.hazards.map((_, h) => LEVELS.map((_, l) => props.filter((p) => p.hazards[h] === l).length));
+  const screening = screen(3, S.h, t(S.p), `<div class="app-two">
+                <div class="box"><p class="box-h">${t(S.map)}</p><p class="box-p">${t(S.mapP)}</p>
+                  <svg class="app-map" viewBox="1290 720 400 370" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="land-other" d="${map.landOther}" /><path class="land" d="${map.landUae}" /><path class="border" d="${map.border}" />
+                  <g class="labels">${label('abudhabi', -8, -16, true)}${label('dubai', -10, -14, true)}${label('rak', -14, -8, true)}${label('alain', 26, -18, false)}</g>
+                  ${props.map((p) => `<g transform="translate(${p.at})"><circle class="pin l${Math.max(...p.hazards)}" r="9" /></g>`).join('')}</svg></div>
+                <div class="box"><p class="box-h">${t(S.dist)}</p>
+                  <div class="dist">${counts.map((row, h) => `<div><p>${t(S.hazards[h])}</p><div class="dist-bar">${row.map((k, l) => (k ? `<span class="l${l}" style="flex-grow:${k}"><b>${k}</b><span class="sr">${t(c.levels[LEVELS[l]])}</span></span>` : '')).join('')}</div></div>`).join('')}</div>
+                  ${legend}</div>
+              </div>`);
 
-  // Example loans for the board. cover = property value / loan; exposure = 0..1. Invented numbers.
-  const loans = [[1.15, 0.9, 'high'], [1.35, 0.6, 'medium'], [1.3, 1, 'high'], [1.2, 0.15, 'low'], [1.08, 0.35, 'medium'], [1.4, 0.1, 'low']];
-  const rows = loans.map(([cover, exp, level], i) => `
-            <li class="loan" data-cover="${cover}" data-exp="${exp}" style="--v:${cover}">
-              <div class="loan-name"><strong>${t(c.board.loans[i])}</strong><span class="exposure ${level}"><i aria-hidden="true"></i>${t(c.board.exposure[level])}</span></div>
-              <div class="track" aria-hidden="true"><i class="value"></i><i class="gap"></i></div>
-              <div class="status"><b class="rank"></b><span class="state">${t(c.board.ok)}</span></div>
-            </li>`).join('');
+  const M = c.app.mizan;
+  const stat = (h, v, note) => `<div><dt>${t(h)}</dt><dd>${v}</dd><dd class="stat-n">${note}</dd></div>`;
+  const mizan = screen(5, M.h, t(M.p), `<dl class="stats">
+                ${stat(M.loss, aed(T.value - T.after), fill(M.lossN, { p: pct(((T.value - T.after) / T.value) * 100), v: aed(T.value) }))}
+                ${stat(M.unc, aed(T.gap), fill(M.uncN, { v: aed(T.gapBefore) }))}
+                ${stat(M.ltv, pct((T.loan / T.after) * 100), fill(M.ltvN, { p: pct((T.loan / T.value) * 100) }))}
+              </dl>
+              <div class="box flush"><table class="tb tb-mizan"><thead><tr><th>${t(M.prop)}</th><th class="c-bar">${t(M.bar)}</th><th class="end">${t(M.left)}</th></tr></thead><tbody>
+                ${props.map((p) => `<tr><td>${what(p)}<small>${where(p)}</small></td><td class="c-bar"><span class="bar" style="--after:${p.after / p.value};--loan:${p.loan / p.value};--gap:${p.gap / p.value}"><i class="v"></i>${p.gap ? '<i class="g"></i>' : ''}<i class="ln"></i></span></td><td class="end">${p.gap ? `<b class="bad">${aed(p.gap)}</b>` : `<span class="muted">${t(M.none)}</span>`}</td></tr>`).join('')}
+              </tbody></table><p class="key"><i></i>${t(M.key)}</p></div>`);
 
-  const mini = `<svg class="fig fig-map" viewBox="1290 700 420 215" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="depths"><g class="d2"><use href="#others" /><use href="#uae" /></g><g class="d1"><use href="#others" /><use href="#uae" /></g></g><use class="land-other" href="#others" /><use class="land-uae" href="#uae" /><use class="border" href="#border" /><use class="coast" href="#coast" />${map.points.map((p) => `<circle class="${p.exposed ? 'hot' : 'cool'}" cx="${p.x}" cy="${p.y}" r="${p.exposed ? 5 : 3.6}" />`).join('')}</svg>`;
+  const P = c.app.plan;
+  let run = 0;
+  const cover = screen(5, P.h, t(P.p), `<p class="warnbox">${t(P.warn)}</p>
+              <div class="box flush"><table class="tb tb-plan"><thead><tr><th>${t(P.order)}</th><th>${t(P.loan)}</th><th>${t(P.type)}</th><th class="end">${t(P.gap)}</th><th class="end c-share">${t(P.share)}</th><th class="c-rev">${t(P.review)}</th></tr></thead><tbody>
+                ${plan.map((p, i) => { run += p.gap; return `<tr><td><b class="rank">${i + 1}</b></td><td><bdi class="code">${p.ref}</bdi></td><td>${what(p)}<small>${where(p)}</small></td><td class="end"><b>${aed(p.gap)}</b></td><td class="end c-share">${pct((run / T.gap) * 100)}</td><td class="c-rev"><span class="badge warn">${t(P.todo)}</span></td></tr>`; }).join('')}
+              </tbody></table></div>`);
 
-  // Problem scene. Drawn in its end state; site.js scrubs it from calm sea to surge.
-  const rtl = c.dir === 'rtl', gx = rtl ? 92 : 468;
-  const scene = `<svg class="scene" viewBox="0 0 560 400" role="img" aria-label="${esc(c.problem.alt)}">
-            <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#f6dbe7" /><rect width="2.6" height="7" fill="#a3195b" /></pattern><clipPath id="clip-scene"><rect width="376" height="360" /></clipPath></defs>
-            <g transform="${rtl ? 'translate(560 0) scale(-1 1)' : ''}"><g clip-path="url(#clip-scene)">
-              <path class="s-house" d="M196 176h92v104h-92zM248 140h76v140h-76zM188 170h64v8h-64zM242 133h90v8h-90z" />
-              <path class="s-glass" d="M208 196h28v22h-28zM262 156h20v26h-20zM292 156h20v26h-20zM262 202h50v22h-50z" />
-              <path class="s-palm" d="M352 282q-6-50 2-92M354 190q-22-14-34 4M354 190q-8-24-28-20M354 190q4-24 24-20M354 190q22-12 30 8M354 190q-12 6-14 24M354 190q14 6 14 24" />
-              <g class="s-water"><path d="M-10 244q12-7 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0V480H-10Z" /><path class="s-line" d="M-10 244q12-7 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0" /></g>
-              <path class="s-ground" d="M0 344C70 338 110 300 176 280H376V360H0Z" />
-            </g></g>
-            <path class="s-base" d="M${rtl ? 0 : 400} 360H${rtl ? 160 : 560}" />
-            <rect class="s-value" x="${gx - 32}" y="210" width="64" height="150" /><rect class="s-gap" x="${gx - 32}" y="150" width="64" height="60" fill="url(#hatch)" />
-            <path class="s-loan" d="M${gx - 62} 150H${gx + 62}" />
-            <text x="${gx}" y="50">${t(c.board.loan)}</text><path class="s-lead" d="M${gx + 50} 60V146" />
-            <text x="${gx}" y="386">${t(c.board.value)}</text>
-          </svg>`;
+  const B = c.app.brief, A = c.app.audit;
+  const brief = `<div class="card brief"><p class="box-h">${t(B.h)} <span class="badge warn">${t(c.app.demo)}</span></p><p class="brief-lead">${t(B.lead)}</p><p class="box-p">${t(B.by)}</p>
+            <ol>${B.tasks.map(([h, p, a], i) => `<li><div><p class="task-h">${t(h)} ${i ? '' : `<span class="badge bad-b">${t(B.urgent)}</span>`}</p><p class="box-p">${t(p)}</p></div><span class="fake-btn${i ? '' : ' pri'}" aria-hidden="true">${t(a)}</span></li>`).join('')}</ol></div>`;
+  const audit = `<div class="card audit"><p class="box-h">${t(A.h)} <span class="badge warn">${t(c.app.demo)}</span></p><ul>${A.items.map(([h, who, at]) => `<li><p class="task-h">${t(h)}</p><p class="box-p">${t(who)} <bdi class="num">${at}</bdi></p></li>`).join('')}</ul></div>`;
 
-  const section = `<svg class="fig fig-section" viewBox="0 0 320 215" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-              <path class="surge-water" d="M0 128H176L150 150 0 190Z" /><path class="sea" d="M0 156H138L100 215H0Z" /><path class="surge-line" d="M0 128H214" />
-              <path class="ground" d="M0 206C60 196 96 178 138 156 180 134 236 118 320 100V215H0Z" />
-              <path class="bld hot" d="M150 104h22v35l-22 12z" /><path class="bld" d="M206 82h20v41l-20 6zM232 58h26v55l-26 7zM272 78h20v28l-20 5z" />
-            </svg>`;
-
-  const balance = `<svg class="fig fig-mizan" viewBox="0 0 320 200" aria-hidden="true">
-              <path class="post" d="M160 46V164M122 164H198" />
-              <g class="beam"><path d="M66 46H254" /><g class="pan" style="transform-origin:66px 46px"><path d="M66 46 40 104H92Z" /><rect class="w-value" x="46" y="82" width="40" height="22" /><text x="66" y="126">${t(c.cap.mizan.a)}</text></g><g class="pan" style="transform-origin:254px 46px"><path d="M254 46 228 104H280Z" /><rect class="w-loan" x="234" y="74" width="40" height="30" /><text x="254" y="126">${t(c.cap.mizan.b)}</text></g></g>
-              <circle cx="160" cy="46" r="5" />
-            </svg>`;
-
-  const plan = `<div class="fig fig-plan" aria-hidden="true">${[78, 54, 31].map((w, i) => `<p><b>${i + 1}</b><i style="inline-size:${w}%"></i></p>`).join('')}</div>`;
-  const brief = `<div class="fig fig-brief" aria-hidden="true"><div><b>${t(c.cap.brief.a)}</b><p class="hot">${t(c.cap.brief.b)}</p><i></i><i style="inline-size:62%"></i><p>${t(c.cap.brief.c)}</p><i></i><i style="inline-size:78%"></i></div></div>`;
-
-  const feature = (k, fig) => `<li class="feature f-${k}">${fig}<h3>${t(c.cap[k].h)}</h3><p>${t(c.cap[k].p)}</p></li>`;
-  const navLinks = Object.entries(c.nav).map(([id, label]) => `<li><a href="#${id}">${t(label)}</a></li>`).join('');
-
-  const cloudFig = `<svg viewBox="0 0 480 200" role="img" aria-label="${esc(c.security.cloud.label)}">${[0, 1, 2].map((i) => `<g transform="translate(${18 + (c.dir === 'rtl' ? 2 - i : i) * 152} 30)" class="${i ? 'cell' : 'cell mine'}"><rect width="140" height="140" /><path d="M44 86V58h52v28M38 86h64M38 58l32-18 32 18zM57 58v28M70 58v28M83 58v28" /><text x="70" y="118">${t(i ? c.security.cloud.others : c.security.cloud.bank)}</text></g>`).join('')}</svg>`;
-  const flip = c.dir === 'rtl';
-  const X = (x, w = 0) => (flip ? 480 - x - w : x);
-  const premFig = `<svg viewBox="0 0 480 200" role="img" aria-label="${esc(c.security.prem.label)}"><rect class="net" x="${X(18, 292)}" y="30" width="292" height="140" /><text x="${X(164)}" y="54">${t(c.security.prem.net)}</text><g class="cell mine"><rect x="${X(104, 120)}" y="76" width="120" height="70" /><text x="${X(164)}" y="118" class="big">CCR</text></g><path class="cut" d="M${X(326)} 100H${X(356)}" /><path class="cut-x" d="M${X(341) - 8} 92l16 16m0-16l-16 16" /><g class="cell"><rect x="${X(372, 90)}" y="65" width="90" height="70" /><text x="${X(417)}" y="105">${t(c.security.prem.out)}</text></g></svg>`;
+  const top = plan[0], K = c.trust;
+  const mk = (s) => `<mark>${s}</mark>`;
+  const facts = [`${what(top)}<small>${where(top)}</small>`, mk(pct(top.rate)), mk(aed(top.gap)), t(K.first)];
+  const navLinks = Object.entries(c.nav).map(([id, text]) => `<li><a href="#${id}"><span>${t(text)}</span></a></li>`).join('');
+  const dep = c.security;
 
   return `<!DOCTYPE html>
-<html lang="${c.lang}" dir="${c.dir}">
+<html lang="${c.lang}" dir="${c.dir}" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -119,22 +136,23 @@ function page(c) {
   <meta property="og:title" content="${esc(c.title)}">
   <meta property="og:description" content="${esc(c.tagline)}">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#101D2B">
   <link rel="alternate" hreflang="${c.other.lang}" href="${c.other.file}">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/site.css">
   <script>
-    // Hide the map marks until the opening sweep finds them; always reveal if the scripts never run.
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.documentElement.classList.add('pre');
-      setTimeout(function () { document.documentElement.classList.remove('pre'); }, 4000);
-    }
+    (function (d) {
+      try { if (localStorage.getItem('ccr-site.theme') === 'dark') d.dataset.theme = 'dark'; } catch (e) {}
+      // Hide the map colours until the wave brings them; always show them if the scripts never run.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        d.classList.add('pre');
+        setTimeout(function () { d.classList.remove('pre'); }, 4000);
+      }
+    })(document.documentElement);
   </script>
   <script src="assets/js/gsap.min.js" defer></script>
-  <script src="assets/js/Flip.min.js" defer></script>
   <script src="assets/js/ScrollTrigger.min.js" defer></script>
   <script src="assets/js/SplitText.min.js" defer></script>
-  <script src="assets/js/DrawSVGPlugin.min.js" defer></script>
   <script src="assets/js/site.js" defer></script>
 </head>
 <body>
@@ -142,123 +160,111 @@ function page(c) {
 
   <header class="top">
     <div class="wrap top-in">
-      <a class="brand" href="#main" aria-label="CCR, Collateral Climate Radar" lang="en" dir="ltr">${mark}<b>CCR</b></a>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" hidden>${t(c.menu)}</button>
+      <a class="brand" href="#main" aria-label="CCR, Collateral Climate Radar" lang="en" dir="ltr">${logo}<b>CCR</b></a>
       <nav id="nav" aria-label="${esc(c.navLabel)}"><ul>${navLinks}</ul></nav>
-      <a class="lang" href="${c.other.file}" lang="${c.other.lang}" dir="${c.other.dir}" hreflang="${c.other.lang}">${c.other.label}</a>
-      <a class="btn btn-small" href="#contact">${t(c.cta)}</a>
+      <div class="tools">
+        <button class="tool theme" type="button" data-dark="${esc(c.theme.dark)}" data-light="${esc(c.theme.light)}" hidden>${t(c.theme.dark)}</button>
+        <a class="tool lang" href="${c.other.file}" lang="${c.other.lang}" dir="${c.other.dir}" hreflang="${c.other.lang}">${c.other.label}</a>
+        <a class="btn btn-sky btn-s" href="#contact">${t(c.cta)}</a>
+        <button class="tool menu-btn" type="button" aria-expanded="false" aria-controls="nav" hidden>${t(c.menu)}</button>
+      </div>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
     <section class="hero" aria-labelledby="hero-h">
-      <div class="hero-stage">
-      <div class="hero-text wrap">
+      <div class="wrap hero-in">
         <div class="hero-copy">
-          <p class="hero-name" lang="en" dir="ltr">CCR<span>Collateral Climate Radar</span></p>
           <h1 id="hero-h">${t(c.tagline)}</h1>
           <p class="pitch">${t(c.hero.pitch)}</p>
-          <p class="actions"><a class="btn" href="#contact">${t(c.cta)}</a><a class="link" href="#how">${t(c.hero.second)}</a></p>
-          <p class="audience">${t(c.hero.audience)}</p>
+          <p class="actions"><a class="btn btn-sky" href="#contact">${t(c.cta)}</a><a class="btn btn-line" href="#how">${t(c.hero.second)}</a></p>
         </div>
       </div>
-      <div class="hero-map">${chart}
-        ${scale}
+      <div class="hero-map">
+        ${heroMap}
       </div>
-      </div>
-      <div class="hero-key">
-        <div class="wrap key-in">
-          <span class="key"><i class="k-dot" aria-hidden="true"></i>${t(c.hero.keyScreened)}</span>
-          <span class="key"><i class="k-alert" aria-hidden="true"></i>${t(c.hero.keyExposed)}</span>
-          <span class="key-note">${t(c.hero.note)}</span>
-          <button type="button" class="replay" hidden>${t(c.hero.replay)}</button>
-        </div>
+      <div class="wrap hero-foot">
+        <p class="legend-h">${t(c.hero.legend)}</p>${legend}
+        <p class="hero-note">${t(c.hero.note)} <button class="replay" type="button" hidden>${t(c.hero.replay)}</button></p>
       </div>
     </section>
 
-    <section class="problem" aria-labelledby="problem-h">
-      <div class="wrap problem-in">
-        <h2 id="problem-h">${t(c.problem.h)}</h2>
-        <div class="problem-text">${c.problem.p.map((p) => `<p>${t(p)}</p>`).join('')}</div>
-        <figure>${scene}<figcaption>${t(c.problem.note)}</figcaption></figure>
-      </div>
-    </section>
-
-    <section class="how" id="how" aria-labelledby="how-h">
+    <section class="sec" id="what" aria-labelledby="what-h">
       <div class="wrap">
-        <h2 id="how-h">${t(c.how.h)}</h2>
-        <div class="how-in">
-          <ol class="steps"><li class="rail" aria-hidden="true"><i></i></li>${c.how.steps.map((s, i) => `<li data-step="${i}"><h3><span aria-hidden="true">${i + 1}</span>${t(s.h)}</h3><p>${t(s.p)}</p></li>`).join('')}</ol>
-          <div class="board-col">
-            <div class="board" data-step="0" data-ok="${esc(c.board.ok)}" data-under="${esc(c.board.under)}" data-review="${esc(c.board.review)}" data-s0="${esc(c.board.summary[0])}" data-snone="${esc(c.board.summary.none)}" data-ssome="${esc(c.board.summary.some)}">
-              <h3>${t(c.board.h)}</h3>
-              <div class="tabs" role="group" aria-label="${esc(c.board.tabs)}" hidden>${c.how.steps.map((s, i) => `<button type="button" data-go="${i}" aria-pressed="${i === 0}">${t(s.h)}</button>`).join('')}</div>
-              <div class="shock" hidden>
-                <label for="shock">${t(c.board.slider)}</label>
-                <div><span aria-hidden="true">${t(c.board.none)}</span><input id="shock" type="range" min="0" max="100" step="5" value="0"><span aria-hidden="true">${t(c.board.severe)}</span></div>
-              </div>
-              <div class="board-key" aria-hidden="true"><span><i class="k-value"></i>${t(c.board.value)}</span><span><i class="k-gap"></i>${t(c.board.gap)}</span><span><i class="k-loan"></i>${t(c.board.loan)}</span></div>
-              <ol class="loans">${rows}
-              </ol>
-              <p class="summary" role="status">${t(c.board.summary[0])}</p>
-              <p class="board-note">${t(c.board.note)}</p>
-            </div>
-          </div>
+        <div class="what-top"><h2 id="what-h">${t(c.what.h)}</h2><p class="lead">${t(c.what.lead)}</p></div>
+        <dl class="words">${c.what.words.map(([w, d]) => `<div><dt lang="en" dir="ltr">${w}</dt><dd>${t(d)}</dd></div>`).join('')}</dl>
+        <div class="flow">
+          <svg class="flow-line" height="16" aria-hidden="true"><defs><pattern id="w" width="56" height="16" patternUnits="userSpaceOnUse"><path d="M0 8c8.8-7.2 17.2-7.2 28 0s19.2 7.2 28 0" /></pattern></defs><rect width="100%" height="16" fill="url(#w)" /></svg>
+          <ol>${c.what.flow.map(([h, p]) => `<li><h3>${t(h)}</h3><p>${t(p)}</p></li>`).join('')}</ol>
         </div>
       </div>
     </section>
 
-    <section class="trust" aria-labelledby="trust-h">
+    <section class="sec alt" aria-labelledby="problem-h">
+      <div class="wrap problem">
+        <div><h2 id="problem-h">${t(c.problem.h)}</h2><p>${t(c.problem.p)}</p></div>
+        <figure class="bal" role="img" aria-label="${esc(c.problem.alt)}">
+          <div class="bal-row"><span>${t(c.problem.value)}</span><div class="bal-track"><i class="b-was"></i><i class="b-val"></i><i class="b-gap"></i><em>${t(c.problem.gap)}</em></div></div>
+          <div class="bal-row"><span>${t(c.problem.loan)}</span><div class="bal-track"><i class="b-loan"></i></div></div>
+          <figcaption>${t(c.problem.note)}</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sec" id="how" aria-labelledby="how-h">
       <div class="wrap">
-        <h2 id="trust-h">${t(c.trust.h)}</h2>
-        <p class="trust-lead">${t(c.trust.p)}</p>
-        <div class="split-demo">
-          <div class="demo-top"><h3>${t(c.trust.demo.h)}</h3><button type="button" class="switch" role="switch" aria-checked="true" hidden><span>${t(c.trust.demo.sw)}</span><i aria-hidden="true"></i><b aria-hidden="true" data-on="${esc(c.trust.demo.on)}" data-off="${esc(c.trust.demo.off)}">${t(c.trust.demo.on)}</b></button></div>
-          <div class="demo-calc"><h4>${t(c.trust.demo.left)}</h4><dl>${c.trust.demo.rows.map(([a, b], i) => `<div${i === 2 ? ' class="hot"' : ''}><dt>${t(a)}</dt><dd>${t(b)}</dd></div>`).join('')}</dl></div>
-          <div class="demo-words"><h4>${t(c.trust.demo.right)}</h4><div aria-live="polite"><p class="words">${t(c.trust.demo.words)}</p><p class="words-off">${t(c.trust.demo.offText)}</p></div></div>
-        </div>
-        <p class="demo-note">${t(c.trust.demo.note)}</p>
+        <div class="sec-top"><h2 id="how-h">${t(c.how.h)}</h2><p>${t(c.how.p)}</p></div>
+        <ol class="steps">${c.how.steps.map((s, i) => `
+          <li class="step"><div class="step-text"><h3><span class="step-n">${i + 1}</span>${t(s.h)}</h3><p>${t(s.p)}</p><p class="side">${t(s.side)}</p></div>${[screening, mizan, cover][i]}
+          </li>`).join('')}
+        </ol>
+        <p class="fine">${t(c.how.note)}</p>
       </div>
     </section>
 
-    <section class="cap" id="capabilities" aria-labelledby="cap-h">
+    <section class="sec trust" aria-labelledby="trust-h">
+      <div class="wrap trust-in">
+        <div class="trust-text"><h2 id="trust-h">${t(c.trust.h)}</h2><p>${t(c.trust.p)}</p>
+          <button class="switch" type="button" role="switch" aria-checked="true" hidden><span class="knob" aria-hidden="true"></span><span>${t(K.sw)}</span><b data-on="${esc(K.on)}" data-off="${esc(K.off)}">${t(K.on)}</b></button></div>
+        <div class="demo">
+          <div class="demo-a"><p class="box-h">${t(K.left)}</p><dl>${K.rows.map((r, i) => `<div><dt>${t(r)}</dt><dd>${facts[i]}</dd></div>`).join('')}</dl></div>
+          <div class="demo-b" aria-live="polite"><p class="box-h">${t(K.right)}</p><div class="words-on"><p class="say">${fill(K.words, { pct: mk(pct(top.rate)), gap: mk(aed(top.gap)) })}</p><p class="box-p">${t(K.hint)}</p></div><p class="words-off">${t(K.offText)}</p></div>
+          <p class="fine">${t(K.note)}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="capabilities" aria-labelledby="cap-h">
       <div class="wrap">
         <h2 id="cap-h">${t(c.cap.h)}</h2>
-        <ul class="features">
-          ${feature('screening', section)}
-          ${feature('map', mini)}
-          ${feature('mizan', balance)}
-          ${feature('plan', plan)}
-          ${feature('brief', brief)}
-          ${feature('audit', '')}
-          ${feature('roles', '')}
-          ${feature('bilingual', '')}
-        </ul>
+        <div class="cap-shots">${brief}${audit}</div>
+        <dl class="caps">${c.cap.items.map(([h, p]) => `<div><dt>${t(h)}</dt><dd>${t(p)}</dd></div>`).join('')}</dl>
       </div>
     </section>
 
-    <section class="security" id="security" aria-labelledby="sec-h">
+    <section class="sec dark" id="security" aria-labelledby="sec-h">
       <div class="wrap">
-        <div class="sec-head"><h2 id="sec-h">${t(c.security.h)}</h2><p>${t(c.security.p)}</p></div>
+        <div class="sec-top"><h2 id="sec-h">${t(dep.h)}</h2><p>${t(dep.p)}</p></div>
         <div class="deploy">
-          <div>${cloudFig}<h3>${t(c.security.cloud.h)}</h3><p>${t(c.security.cloud.p)}</p></div>
-          <div>${premFig}<h3>${t(c.security.prem.h)}</h3><p>${t(c.security.prem.p)}</p></div>
+          <div><div class="dg dg-cloud" role="img" aria-label="${esc(dep.cloud.label)}"><span class="me">${logo}${t(dep.cloud.bank)}</span><span>${t(dep.cloud.others)}</span><span>${t(dep.cloud.others)}</span></div><h3>${t(dep.cloud.h)}</h3><p>${t(dep.cloud.p)}</p></div>
+          <div><div class="dg dg-prem" role="img" aria-label="${esc(dep.prem.label)}"><span class="net"><small>${t(dep.prem.net)}</small><span class="me">${logo}CCR</span></span><i></i><span class="out">${t(dep.prem.out)}</span></div><h3>${t(dep.prem.h)}</h3><p>${t(dep.prem.p)}</p></div>
         </div>
-        <div class="both"><h3>${t(c.security.listH)}</h3><ul>${c.security.list.map((x) => `<li><strong>${t(x.h)}</strong><span>${t(x.p)}</span></li>`).join('')}</ul></div>
+        <h3 class="both">${t(dep.listH)}</h3>
+        <dl class="caps three">${dep.list.map((x) => `<div><dt>${t(x.h)}</dt><dd>${t(x.p)}</dd></div>`).join('')}</dl>
       </div>
     </section>
 
-    <section class="who" id="who" aria-labelledby="who-h">
+    <section class="sec alt" id="who" aria-labelledby="who-h">
       <div class="wrap split">
         <h2 id="who-h">${t(c.who.h)}</h2>
-        <dl>${c.who.rows.map((x) => `<div><dt>${t(x.h)}</dt><dd>${t(x.p)}</dd></div>`).join('')}</dl>
+        <dl class="who">${c.who.rows.map((r) => `<div><dt>${t(r.h)}</dt><dd>${t(r.p)}</dd></div>`).join('')}</dl>
       </div>
     </section>
 
-    <section class="faq" id="faq" aria-labelledby="faq-h">
+    <section class="sec" id="faq" aria-labelledby="faq-h">
       <div class="wrap split">
         <h2 id="faq-h">${t(c.faq.h)}</h2>
-        <div>${c.faq.items.map(([q, a]) => `<details name="faq"><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}</div>
+        <div class="faq">${c.faq.items.map(([q, a]) => `<details name="faq"><summary>${t(q)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></summary><p>${t(a)}</p></details>`).join('')}</div>
       </div>
     </section>
 
@@ -266,15 +272,15 @@ function page(c) {
       <div class="wrap">
         <h2 id="contact-h">${t(c.contact.h)}</h2>
         <p>${t(c.contact.p)}</p>
-        <p class="actions"><a class="btn btn-light" href="${mail}">${t(c.cta)}</a><a class="link" href="${mail}" dir="ltr">${CONTACT_EMAIL}</a></p>
-        <p class="contact-note">${t(c.contact.note)}</p>
+        <p class="actions"><a class="btn btn-white" href="${mail}">${t(c.cta)}</a><a class="mail" href="${mail}" dir="ltr">${CONTACT_EMAIL}</a></p>
+        <p class="fine">${t(c.contact.note)}</p>
       </div>
     </section>
   </main>
 
   <footer class="foot">
     <div class="wrap foot-in">
-      <div><p class="foot-name" lang="en" dir="ltr">${mark}CCR — Collateral Climate Radar</p><p>${t(c.tagline)}</p></div>
+      <div lang="en" dir="ltr" class="foot-name">${logo}<div><b>CCR — Collateral Climate Radar</b><p>Making Climate Risk Visible Across Real Estate Collateral.</p></div></div>
       <div class="foot-end"><p>${t(c.footer.powered)}</p><p>${t(c.footer.map)}</p></div>
     </div>
   </footer>
