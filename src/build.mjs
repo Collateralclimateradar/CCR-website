@@ -247,7 +247,7 @@ function page(c) {
         <div class="sec-top"><h2 id="sec-h">${t(dep.h)}</h2><p>${t(dep.p)}</p></div>
         <div class="deploy">
           <div><div class="dg dg-cloud" role="img" aria-label="${esc(dep.cloud.label)}"><span class="me">${logo}${t(dep.cloud.bank)}</span><span>${t(dep.cloud.others)}</span><span>${t(dep.cloud.others)}</span></div><h3>${t(dep.cloud.h)}</h3><p>${t(dep.cloud.p)}</p></div>
-          <div><div class="dg dg-prem" role="img" aria-label="${esc(dep.prem.label)}"><span class="net"><small>${t(dep.prem.net)}</small><span class="me">${logo}CCR</span></span><i></i><span class="out">${t(dep.prem.out)}</span></div><h3>${t(dep.prem.h)}</h3><p>${t(dep.prem.p)}</p></div>
+          <div><div class="dg dg-prem" role="img" aria-label="${esc(dep.prem.label)}"><span class="net"><small>${t(dep.prem.net)}</small><span class="me">${logo}CCR</span></span></div><h3>${t(dep.prem.h)}</h3><p>${t(dep.prem.p)}</p></div>
         </div>
         <h3 class="both">${t(dep.listH)}</h3>
         <dl class="caps three">${dep.list.map((x) => `<div><dt>${t(x.h)}</dt><dd>${t(x.p)}</dd></div>`).join('')}</dl>

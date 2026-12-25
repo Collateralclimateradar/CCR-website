@@ -88,8 +88,8 @@ export default {
   security: {
     h: "Your collateral data stays your bank's.",
     p: 'CCR is built for UAE banking data-sovereignty expectations. You choose where it runs.',
-    cloud: { h: 'Cloud service', p: 'We run it for you. Each bank is fully isolated from every other bank.', label: 'Diagram: three banks, each in its own separate compartment.', bank: 'Your bank', others: 'Other bank' },
-    prem: { h: 'On-premise', p: "CCR runs inside your bank's own network and can work fully offline, so data stays where you need it to reside.", label: "Diagram: CCR inside the bank's own network, with no connection to the internet.", net: "Your bank's network", out: 'Internet' },
+    cloud: { h: 'Cloud service', p: 'Each bank is fully isolated from every other bank.', label: 'Diagram: three banks, each in its own separate compartment.', bank: 'Your bank', others: 'Other bank' },
+    prem: { h: 'On-premise', p: "CCR is installed inside your bank's own network.", label: "Diagram: CCR inside the bank's own network.", net: "Your bank's network" },
     listH: 'In both cases',
     list: [
       { h: 'Full isolation between banks', p: "No bank can see another bank's data." },
@@ -111,8 +111,8 @@ export default {
     items: [
       ['Does it work without AI?', "Yes. The platform works in full with AI switched off. Screening, stress tests and the coverage plan all come from CCR's own calculations."],
       ['Does AI ever invent numbers?', 'No. Climate Guard AI 1.0 puts numbers that CCR has already calculated into words. It does not produce figures of its own.'],
-      ['Where does our data live?', "That depends on how you deploy. With the cloud service, your data is fully isolated from every other bank's. With on-premise, it stays inside your bank's own network."],
-      ['Can we run it on-premise?', "Yes. CCR can be deployed inside your bank's own network and can run fully offline."],
+      ['Where does our data live?', "That depends on how you deploy. With the cloud service, your data is fully isolated from every other bank's. With on-premise, CCR and its database are installed inside your bank's own network."],
+      ['Can we run it on-premise?', "Yes. CCR can be deployed inside your bank's own network."],
       ['Does the coverage plan require customers to do anything?', 'No. It tells your team which loans to review first. It is never a demand on a customer, and what happens after a review is your bank’s decision.'],
       ['Is borrower information shared with the AI?', 'Borrower and owner names are never sent to the AI.'],
     ],

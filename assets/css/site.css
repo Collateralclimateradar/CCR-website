@@ -235,8 +235,6 @@ html[lang=ar] .lead { line-height: 1.75; }
 .dg span { display: grid; place-items: center; align-content: center; gap: 10px; } .dg .mark { width: 40px; height: 40px; border: 1px solid #4B6B80; border-radius: 9px; margin-inline: auto; }
 .dg-cloud { gap: 14px; } .dg-cloud > span { flex: 1; border: 1px solid #38536A; border-radius: 8px; color: #91A2AC; } .dg .me { color: #fff; } .dg-cloud > .me { flex: 1.5; background: #244B68; border-color: #79A9C5; }
 .dg-prem { align-items: center; } .dg-prem .net { position: relative; flex: 1; height: 100%; background: #244B68; border: 1px solid #79A9C5; border-radius: 8px; } .dg-prem small { font-size: .875rem; color: #D6E3EB; }
-.dg-prem > i { position: relative; flex: 0 0 72px; border-top: 2px dashed #5E7687; } .dg-prem > i::after { content: ""; position: absolute; left: 50%; top: -14px; height: 26px; border-inline-start: 3px solid #fff; transform: rotate(18deg); }
-.dg-prem .out { color: #91A2AC; padding: 14px 18px; border: 1px dashed #4B606D; border-radius: 8px; }
 .both { margin-top: 72px; } .three { grid-template-columns: repeat(3, 1fr); margin-top: 20px; column-gap: 48px; } .three > div { grid-template-columns: 1fr; align-content: start; }
 
 /* Who, questions */
@@ -282,7 +280,7 @@ html[lang=ar] .lead { line-height: 1.75; }
   .demo { grid-template-columns: 1fr; } .demo-b { min-height: 230px; } .demo > * { padding: 20px; }
   .brief li { flex-direction: column; align-items: flex-start; } .card { padding: 18px; }
   .caps > div, .who > div { grid-template-columns: 1fr; }
-  .dg { height: 160px; font-size: .8125rem; } .dg-cloud { gap: 8px; } .dg-prem > i { flex-basis: 44px; } .bal-track { height: 52px; } .bal em { font-size: .8125rem; }
+  .dg { height: 160px; font-size: .8125rem; } .dg-cloud { gap: 8px; } .bal-track { height: 52px; } .bal em { font-size: .8125rem; }
 }
 @media (max-width: 359px) {
   .theme { display: none; } .app-page { padding: 10px; } .tb th, .tb td { padding-inline: 6px; } .tb-mizan .c-bar { width: 26%; } .app { font-size: .75rem; } .tb-plan .num { white-space: normal; }
