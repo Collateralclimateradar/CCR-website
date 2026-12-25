@@ -258,7 +258,7 @@ function page(c) {
     <section class="faq" id="faq" aria-labelledby="faq-h">
       <div class="wrap split">
         <h2 id="faq-h">${t(c.faq.h)}</h2>
-        <div>${c.faq.items.map(([q, a]) => `<details><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}</div>
+        <div>${c.faq.items.map(([q, a]) => `<details name="faq"><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}</div>
       </div>
     </section>
 
