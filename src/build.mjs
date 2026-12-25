@@ -4,8 +4,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import en from './content.en.mjs';
 import ar from './content.ar.mjs';
 
-// ---- Set your real contact address here, then rebuild. ----
-const CONTACT_EMAIL = 'demo@example.com';
+// The public contact address. Rebuild after changing it.
+const CONTACT_EMAIL = 'Climatecollateralradar@gmail.com';
 
 const map = JSON.parse(readFileSync(new URL('./map.json', import.meta.url)));
 
@@ -269,11 +269,12 @@ function page(c) {
     </section>
 
     <section class="contact" id="contact" aria-labelledby="contact-h">
-      <div class="wrap">
-        <h2 id="contact-h">${t(c.contact.h)}</h2>
+      <div class="wrap contact-in">
+        <div><h2 id="contact-h">${t(c.contact.h)}</h2>
         <p>${t(c.contact.p)}</p>
         <p class="actions"><a class="btn btn-white" href="${mail}">${t(c.cta)}</a><a class="mail" href="${mail}" dir="ltr">${CONTACT_EMAIL}</a></p>
-        <p class="fine">${t(c.contact.note)}</p>
+        <p class="fine">${t(c.contact.note)}</p></div>
+        <div class="founders"><h3>${t(c.contact.founders)}</h3><dl>${c.contact.people.map(([name, role]) => `<div><dt>${t(name)}</dt><dd>${t(role)}</dd></div>`).join('')}</dl></div>
       </div>
     </section>
   </main>

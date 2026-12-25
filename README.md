@@ -9,7 +9,7 @@ To publish, upload `index.html`, `ar.html` and `assets/` to any static host.
 
 ## Before going live
 
-- Set `CONTACT_EMAIL` at the top of `src/build.mjs` (it is a placeholder, `demo@example.com`) and rebuild.
+- `CONTACT_EMAIL` at the top of `src/build.mjs` is the public contact address. Rebuild after changing it.
 - Have an Arabic-speaking banker read `src/content.ar.mjs`.
 - Have the map checked against your own policy on borders and island depiction.
 

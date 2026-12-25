@@ -117,6 +117,6 @@ export default {
       ['Is borrower information shared with the AI?', 'Borrower and owner names are never sent to the AI.'],
     ],
   },
-  contact: { h: 'See CCR on a walkthrough with your team', p: 'Email us to arrange a demo. Tell us your role, and whether you are considering cloud or on-premise.', subject: 'CCR demo request', note: 'This site has no forms and no trackers.' },
+  contact: { h: 'See CCR on a walkthrough with your team', p: 'Email us to arrange a demo. Tell us your role, and whether you are considering cloud or on-premise.', subject: 'CCR demo request', note: 'This site has no forms and no trackers.', founders: 'The founders', people: [['Moussa Mohamed', 'Founder and CEO'], ['Moustafa Mohamed', 'Co-founder']] },
   footer: { powered: 'Powered by Climate Guard AI 1.0', map: 'Coastline: Natural Earth. Maps are illustrative and not an authority on boundaries.' },
 };

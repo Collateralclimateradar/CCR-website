@@ -248,7 +248,8 @@ html[lang=ar] .lead { line-height: 1.75; }
 .faq p { padding-bottom: 22px; color: var(--muted); max-width: 66ch; }
 
 .contact { padding-block: clamp(72px, 8vw, 112px); background: var(--blue); color: #fff; }
-.contact h2 { max-width: 20ch; } .contact h2 + p { margin-top: 18px; max-width: 56ch; font-size: 1.125rem; color: #D6E3EB; } .contact .actions { margin-top: 32px; gap: 12px 24px; } .mail { color: #fff; display: inline-flex; align-items: center; min-height: 44px; } .contact .fine { margin-top: 28px; color: #D6E3EB; }
+.contact-in { display: grid; grid-template-columns: 7fr 4fr; gap: 48px 72px; align-items: end; } .founders dl { margin-top: 12px; } .founders dl > div { padding-block: 16px; border-top: 1px solid #5F8299; } .founders dt { font-weight: 650; font-size: 1.125rem; } .founders dd { color: #D6E3EB; }
+.contact h2 { max-width: 20ch; } .contact h2 + p { margin-top: 18px; max-width: 56ch; font-size: 1.125rem; color: #D6E3EB; } .contact .actions { margin-top: 32px; gap: 12px 24px; } .mail { color: #fff; display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; } .contact .fine { margin-top: 28px; color: #D6E3EB; }
 .foot { background: var(--navy); color: #C1CDD5; font-size: .875rem; }
 .foot-in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px 48px; padding-block: 36px; } .foot-name { display: flex; gap: 14px; } .foot b { color: #fff; font-size: 1rem; } .foot-end { max-width: 46ch; }
 
@@ -267,7 +268,7 @@ html[lang=ar] .lead { line-height: 1.75; }
   .hero { min-height: 0; } .hero-in { padding-block: 44px 8px; } .hero-copy { max-width: 600px; }
   .hero-map { position: relative; width: 100%; height: clamp(320px, 84vw, 690px); -webkit-mask: none !important; mask: none !important; margin-top: 12px; }
   .hero-note { margin-inline-start: 0; }
-  .what-top, .problem, .trust-in, .deploy, .split, .cap-shots, .caps { grid-template-columns: minmax(0, 1fr); }
+  .what-top, .problem, .contact-in, .trust-in, .deploy, .split, .cap-shots, .caps { grid-template-columns: minmax(0, 1fr); }
   .words { margin-top: 48px; } .words > div { grid-template-columns: 1fr; }
   .flow { margin-top: 56px; display: grid; grid-template-columns: 1fr; } .flow ol { grid-template-columns: 1fr; }
   .three { grid-template-columns: 1fr; }
