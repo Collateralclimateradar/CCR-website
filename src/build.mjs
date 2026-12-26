@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import en from './content.en.mjs';
 import ar from './content.ar.mjs';
+import * as legal from './legal.mjs';
 
 // The public contact address. Rebuild after changing it.
 const CONTACT_EMAIL = 'collateralclimateradar@gmail.com';
@@ -11,7 +12,7 @@ const map = JSON.parse(readFileSync(new URL('./map.json', import.meta.url)));
 
 // Both languages must have exactly the same keys.
 const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v, `${p}${k}.`) : [`${p}${k}`]));
-const [enKeys, arKeys] = [keys(en), keys(ar)];
+const [enKeys, arKeys] = [keys({ ...en, legal: legal.en }), keys({ ...ar, legal: legal.ar })];
 const missing = [...new Set([...enKeys, ...arKeys])].filter((k) => !enKeys.includes(k) || !arKeys.includes(k));
 if (missing.length) throw new Error('Content mismatch: ' + missing.join(', '));
 
@@ -42,6 +43,9 @@ const WAVE = { x: 1440, y: 920, deg: -27 };
 const inland = (x, y) => { const r = (WAVE.deg * Math.PI) / 180; return -(x - WAVE.x) * Math.sin(r) + (y - WAVE.y) * Math.cos(r); };
 // The logo's own curve, repeated.
 const waveLine = (n, w, h) => { let d = `M${(-n * w) / 2} 0`; for (let i = 0; i < n; i++) d += `c${w * 0.157} ${-h} ${w * 0.307} ${-h} ${w * 0.5} 0s${w * 0.343} ${h} ${w * 0.5} 0`; return d; };
+
+// Links to the legal page, used in both footers.
+const legalLinks = (c, t, esc, file) => { const g = legal[c.lang]; return `<nav class="foot-legal" aria-label="${esc(g.linksLabel)}"><ul>${Object.entries(g.links).map(([id, text]) => `<li><a href="${file}#${id}">${t(text)}</a></li>`).join('')}</ul></nav>`; };
 
 function page(c) {
   const rtl = c.dir === 'rtl';
@@ -277,7 +281,7 @@ function page(c) {
         <div><h2 id="contact-h">${t(c.contact.h)}</h2>
         <p>${t(c.contact.p)}</p>
         <p class="actions"><a class="btn btn-white" href="${mail}">${t(c.cta)}</a><a class="mail" href="${mail}" dir="ltr">${CONTACT_EMAIL}</a></p>
-        <p class="fine">${t(c.contact.note)}</p></div>
+        <p class="fine">${t(c.contact.note)} ${t(legal[c.lang].contactNote)} <a href="${legal[c.lang].file}#privacy">${t(legal[c.lang].contactLink)}</a></p></div>
         <div class="founders"><h3>${t(c.contact.founders)}</h3><dl>${c.contact.people.map(([name, role]) => `<div><dt>${t(name)}</dt><dd>${t(role)}</dd></div>`).join('')}</dl></div>
       </div>
     </section>
@@ -286,7 +290,7 @@ function page(c) {
   <footer class="foot">
     <div class="wrap foot-in">
       <div lang="en" dir="ltr" class="foot-name">${logo}<div><b>CCR — Collateral Climate Radar</b><p>Making Climate Risk Visible Across Real Estate Collateral.</p></div></div>
-      <div class="foot-end"><p>${t(c.footer.powered)}</p><p>${t(c.footer.map)}</p></div>
+      <div class="foot-end"><p>${t(c.footer.powered)}</p><p>${t(c.footer.map)}</p>${legalLinks(c, t, esc, legal[c.lang].file)}</div>
     </div>
   </footer>
 </body>
@@ -294,7 +298,50 @@ function page(c) {
 `;
 }
 
+// A plain reading page: no scripts beyond the saved light or dark choice.
+function legalPage(c) {
+  const g = legal[c.lang];
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;').replace(/'/g, '’');
+  const t = (s) => (c.dir === 'rtl' ? esc(s).replace(/Collateral Climate Radar|CCR|“ccr-site\.theme”|GitHub Pages|GitHub|Google|IBM Plex Sans Arabic|© IBM Corp\.|© The Inter Project Authors|SIL Open Font License 1\.1|© GreenSock|GSAP|Natural Earth|Inter(?= )|Inter(?=،)|light|dark/g, (m) => `<bdi lang="en">${m}</bdi>`) : esc(s));
+  const rich = (s) => t(s).replace('{mail}', `<a href="mailto:${CONTACT_EMAIL}" dir="ltr">${CONTACT_EMAIL}</a>`)
+    .replace('{github}', `<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">${c.lang === 'ar' ? 'بيان خصوصية <bdi lang="en">GitHub</bdi>' : 'GitHub privacy statement'}</a>`);
+  const logo = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#101D2B" /><path d="M5 13c2.2-1.8 4.3-1.8 7 0s4.8 1.8 7 0" fill="none" stroke="#D4B77A" stroke-width="2" stroke-linecap="round" /></svg>';
+  return `<!DOCTYPE html>
+<html lang="${c.lang}" dir="${c.dir}" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(g.title)} | CCR</title>
+  <meta name="description" content="${esc(g.description)}">
+  <meta name="theme-color" content="#101D2B">
+  <link rel="alternate" hreflang="${c.other.lang}" href="${g.other}">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script>try { if (localStorage.getItem('ccr-site.theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+</head>
+<body>
+  <a class="skip" href="#main">${t(c.skip)}</a>
+  <header class="top"><div class="wrap top-in">
+    <a class="brand" href="${g.home}" aria-label="CCR, Collateral Climate Radar" lang="en" dir="ltr">${logo}<b>CCR</b></a>
+    <div class="tools legal-tools"><a class="tool" href="${g.home}">${t(g.back)}</a><a class="tool" href="${g.other}" lang="${c.other.lang}" dir="${c.other.dir}" hreflang="${c.other.lang}">${c.other.label}</a></div>
+  </div></header>
+  <main id="main" tabindex="-1" class="wrap legal">
+    <h1>${t(g.title)}</h1>
+    <p class="fine">${t(g.updated)}</p>
+    <p class="lead">${t(g.intro)}</p>
+    ${g.sections.map((s) => `<section id="${s.id}" aria-labelledby="${s.id}-h"><h2 id="${s.id}-h">${t(s.h)}</h2><div>${s.parts.map(([h, ps]) => `${h ? `<h3>${t(h)}</h3>` : ''}${ps.map((p) => `<p>${rich(p)}</p>`).join('')}`).join('')}</div></section>`).join('\n    ')}
+  </main>
+  <footer class="foot"><div class="wrap foot-in">
+    <div lang="en" dir="ltr" class="foot-name">${logo}<div><b>CCR — Collateral Climate Radar</b><p>Making Climate Risk Visible Across Real Estate Collateral.</p></div></div>
+    <div class="foot-end">${legalLinks(c, t, esc, '')}</div>
+  </div></footer>
+</body>
+</html>
+`;
+}
+
 for (const c of [en, ar]) {
+  writeFileSync(new URL(`../${legal[c.lang].file}`, import.meta.url), legalPage(c));
   writeFileSync(new URL(`../${c.file}`, import.meta.url), page(c));
   console.log('built', c.file);
 }

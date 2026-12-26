@@ -5,21 +5,23 @@ A static, bilingual landing page for CCR — Collateral Climate Radar.
 ## Open it
 
 Open `index.html` (English) or `ar.html` (Arabic) in a browser. No server, install or network connection is needed.
-To publish, upload `index.html`, `ar.html` and `assets/` to any static host.
+To publish, upload `index.html`, `ar.html`, `legal.html`, `legal-ar.html` and `assets/` to any static host.
 
 ## Before going live
 
 - `CONTACT_EMAIL` at the top of `src/build.mjs` is the public contact address. Rebuild after changing it.
 - Have an Arabic-speaking banker read `src/content.ar.mjs`.
+- Have a UAE lawyer review the privacy, cookies and terms page (`src/legal.mjs`).
 - Have the map checked against your own policy on borders and island depiction.
 
 ## Edit it
 
 - Text: `src/content.en.mjs` and `src/content.ar.mjs`
+- Privacy, cookies and terms: `src/legal.mjs`. Update it before adding a form, analytics, cookies or another host.
 - Page structure: `src/build.mjs`
 - Styles and behaviour: `assets/css/site.css`, `assets/js/site.js`
 
-Then run `node src/build.mjs` (Node 18+, no dependencies). It rewrites both HTML files, so do not edit those by hand.
+Then run `node src/build.mjs` (Node 18+, no dependencies). It rewrites all four HTML files, so do not edit those by hand.
 The build stops if the two languages do not have the same text keys.
 
 ## Identity

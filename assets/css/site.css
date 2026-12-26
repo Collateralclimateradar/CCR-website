@@ -286,6 +286,12 @@ html[lang=ar] .lead { line-height: 1.75; }
   .theme { display: none; } .app-page { padding: 10px; } .tb th, .tb td { padding-inline: 6px; } .tb-mizan .c-bar { width: 26%; } .app { font-size: .75rem; } .tb-plan .num { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+.foot-legal ul { display: flex; flex-wrap: wrap; gap: 0 22px; list-style: none; margin: 8px 0 0; padding: 0; } .foot-legal a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; }
+.contact .fine a { color: #fff; } .contact .fine { max-width: 60ch; }
+.legal { padding-block: 72px 96px; } .legal h1 { font-size: clamp(1.875rem, 4vw, 2.75rem); max-width: 22ch; } .legal h1 + p { margin-top: 16px; } .legal > .lead { margin-top: 28px; max-width: 60ch; }
+.legal section { display: grid; grid-template-columns: 4fr 8fr; gap: 20px 48px; margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); scroll-margin-top: 84px; } .legal h2 { font-size: 1.5rem; }
+.legal h3 { margin-top: 28px; font-size: 1.0625rem; } .legal h3:first-child { margin-top: 0; } .legal section p { margin-top: 8px; max-width: 68ch; color: var(--muted); } .legal section a { color: var(--primary); overflow-wrap: anywhere; } .legal-tools { margin-inline-start: auto; }
+@media (max-width: 860px) { .legal { padding-block: 48px 64px; } .legal section { grid-template-columns: minmax(0, 1fr); } }
 .code { white-space: nowrap; }
 @media print {
   /* Paper shows the finished page, whatever has played on screen so far. */
