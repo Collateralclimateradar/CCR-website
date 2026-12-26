@@ -173,7 +173,7 @@ html[lang=ar] .lead { line-height: 1.75; }
 .warn { background: var(--warn-bg); color: var(--warn); } .bad-b { background: var(--danger-bg); color: var(--danger); }
 .app-two { display: grid; grid-template-columns: 5fr 4fr; gap: 14px; }
 /* As in the platform, the map stays light in both themes. */
-.app-map { display: block; width: 100%; height: 268px; margin-top: 12px; background: #DDE7EC; border-radius: 5px; --l0: #DFAE7C; --l1: #C67E43; --l2: #A0471D; --l3: #64200F; }
+.app-map { display: block; width: 100%; height: auto; aspect-ratio: 400 / 370; margin-top: 12px; background: #DDE7EC; border-radius: 5px; --l0: #DFAE7C; --l1: #C67E43; --l2: #A0471D; --l3: #64200F; }
 .app-map .land { fill: #FAFBFB; stroke: #BAC7CE; } .app-map .land-other { fill: #EDF1F3; } .app-map .border { fill: none; stroke: #BAC7CE; stroke-dasharray: 4 4; }
 .app-map text { fill: #37474F; stroke: #FAFBFB; font-size: 14px; }
 .pin { fill: var(--c); stroke: #fff; stroke-width: 2.2; }
@@ -275,7 +275,7 @@ html[lang=ar] .lead { line-height: 1.75; }
 @media (max-width: 600px) {
   .brand b, .tools .theme { order: 0; } .top-in { gap: 8px; } .tools .btn { display: none; } .tool { padding-inline: 9px; }
   .hero .actions .btn { flex: 1 1 100%; }
-  .app-page { padding: 14px; } .app-two, .stats { grid-template-columns: minmax(0, 1fr); } .app-map { height: 240px; }
+  .app-page { padding: 14px; } .app-two, .stats { grid-template-columns: minmax(0, 1fr); }
   .c-share, .c-rev { display: none; } .tb th, .tb td { padding-inline: 9px; } .c-bar { width: 36%; }
   .demo { grid-template-columns: 1fr; } .demo-b { min-height: 230px; } .demo > * { padding: 20px; }
   .brief li { flex-direction: column; align-items: flex-start; } .card { padding: 18px; }
@@ -286,4 +286,12 @@ html[lang=ar] .lead { line-height: 1.75; }
   .theme { display: none; } .app-page { padding: 10px; } .tb th, .tb td { padding-inline: 6px; } .tb-mizan .c-bar { width: 26%; } .app { font-size: .75rem; } .tb-plan .num { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
-@media print { .top, .replay { position: static; } }
+.code { white-space: nowrap; }
+@media print {
+  /* Paper shows the finished page, whatever has played on screen so far. */
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .top { position: static; } .replay { display: none; }
+  .bal i, .bal em, .dist-bar, .app-map .pin, .tb-mizan .v, .tb-mizan .g, .tb-mizan .bad, .tb-plan tr, .pt, .hero h1 .line { opacity: 1 !important; visibility: visible !important; transform: none !important; translate: none !important; }
+  .flow-line { clip-path: none !important; }
+  .app, .card, .step-text, tr { break-inside: avoid; }
+}

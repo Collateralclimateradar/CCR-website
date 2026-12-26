@@ -94,7 +94,7 @@ function page(c) {
   const screening = screen(3, S.h, t(S.p), `<div class="app-two">
                 <div class="box"><p class="box-h">${t(S.map)}</p><p class="box-p">${t(S.mapP)}</p>
                   <svg class="app-map" viewBox="1290 720 400 370" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="land-other" d="${map.landOther}" /><path class="land" d="${map.landUae}" /><path class="border" d="${map.border}" />
-                  <g class="labels">${label('abudhabi', -8, -16, true)}${label('dubai', -10, -14, true)}${label('rak', -14, -8, true)}${label('alain', 26, -18, false)}</g>
+                  <g class="labels">${label('abudhabi', 32, 16, false)}${label('dubai', -10, -14, true)}${label('rak', -14, -8, true)}${label('alain', 26, -18, false)}</g>
                   ${props.map((p) => `<g transform="translate(${p.at})"><circle class="pin l${Math.max(...p.hazards)}" r="9" /></g>`).join('')}</svg></div>
                 <div class="box"><p class="box-h">${t(S.dist)}</p>
                   <div class="dist">${counts.map((row, h) => `<div><p>${t(S.hazards[h])}</p><div class="dist-bar">${row.map((k, l) => (k ? `<span class="l${l}" style="flex-grow:${k}"><b>${k}</b><span class="sr">${t(c.levels[LEVELS[l]])}</span></span>` : '')).join('')}</div></div>`).join('')}</div>
