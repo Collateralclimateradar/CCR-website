@@ -87,7 +87,7 @@ export default {
   },
   security: {
     h: "Your collateral data stays your bank's.",
-    p: 'CCR is built for UAE banking data-sovereignty expectations. You choose where it runs.',
+    p: 'CCR is built for UAE banking data-sovereignty expectations. You choose where it runs. When AI is on, some property data, results and figures are sent to an outside AI provider to write the explanation. It can be switched off.',
     cloud: { h: 'Cloud service', p: 'Each bank is fully isolated from every other bank.', label: 'Diagram: three banks, each in its own separate compartment.', bank: 'Your bank', others: 'Other bank' },
     prem: { h: 'On-premise', p: "CCR is installed inside your bank's own network.", label: "Diagram: CCR inside the bank's own network.", net: "Your bank's network" },
     listH: 'In both cases',
@@ -111,7 +111,7 @@ export default {
     items: [
       ['Does it work without AI?', "Yes. The platform works in full with AI switched off. Screening, stress tests and the coverage plan all come from CCR's own calculations."],
       ['Does AI ever invent numbers?', 'No. Climate Guard AI 1.0 puts numbers that CCR has already calculated into words. It does not produce figures of its own.'],
-      ['Where does our data live?', "That depends on how you deploy. With the cloud service, your data is fully isolated from every other bank's. With on-premise, CCR and its database are installed inside your bank's own network."],
+      ['Where does our data live?', "That depends on how you deploy. With the cloud service, your data is fully isolated from every other bank's. With on-premise, CCR and its database are installed inside your bank's own network. When AI is on, some property data, results and figures are sent to an outside AI provider to write the explanation. It can be switched off."],
       ['Can we run it on-premise?', "Yes. CCR can be deployed inside your bank's own network."],
       ['Does the coverage plan require customers to do anything?', 'No. It tells your team which loans to review first. It is never a demand on a customer, and what happens after a review is your bank’s decision.'],
       ['Is borrower information shared with the AI?', 'The platform does not send borrower or owner names to the AI. One thing is sent as your staff write it: the goal for a coverage plan. They should not put names in it.'],
