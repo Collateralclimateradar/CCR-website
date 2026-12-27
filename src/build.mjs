@@ -1,5 +1,6 @@
 // Builds index.html (English) and ar.html (Arabic) from one template.
 // Run: node src/build.mjs   (no dependencies)
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import en from './content.en.mjs';
 import ar from './content.ar.mjs';
@@ -43,6 +44,14 @@ const WAVE = { x: 1440, y: 920, deg: -27 };
 const inland = (x, y) => { const r = (WAVE.deg * Math.PI) / 180; return -(x - WAVE.x) * Math.sin(r) + (y - WAVE.y) * Math.cos(r); };
 // The logo's own curve, repeated.
 const waveLine = (n, w, h) => { let d = `M${(-n * w) / 2} 0`; for (let i = 0; i < n; i++) d += `c${w * 0.157} ${-h} ${w * 0.307} ${-h} ${w * 0.5} 0s${w * 0.343} ${h} ${w * 0.5} 0`; return d; };
+
+// Only the site's own files and the inline scripts written below may run. The hashes are worked out
+// from the finished page. Style attributes stay allowed: the bars use them, and so does GSAP.
+const secure = (html) => {
+  const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
+  const csp = `default-src 'none'; script-src 'self' ${hashes.join(' ')}; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'`;
+  return html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="${csp}">\n  <meta name="referrer" content="strict-origin-when-cross-origin">`);
+};
 
 // Links to the legal page, used in both footers.
 const legalLinks = (c, t, esc, file) => { const g = legal[c.lang]; return `<nav class="foot-legal" aria-label="${esc(g.linksLabel)}"><ul>${Object.entries(g.links).map(([id, text]) => `<li><a href="${file}#${id}">${t(text)}</a></li>`).join('')}</ul></nav>`; };
@@ -341,7 +350,7 @@ function legalPage(c) {
 }
 
 for (const c of [en, ar]) {
-  writeFileSync(new URL(`../${legal[c.lang].file}`, import.meta.url), legalPage(c));
-  writeFileSync(new URL(`../${c.file}`, import.meta.url), page(c));
+  writeFileSync(new URL(`../${legal[c.lang].file}`, import.meta.url), secure(legalPage(c)));
+  writeFileSync(new URL(`../${c.file}`, import.meta.url), secure(page(c)));
   console.log('built', c.file);
 }
