@@ -123,7 +123,7 @@ export function Sleep() {
           {rows < table.length && <button type="button" class="btn" onClick={() => setRows(rows + 30)}>Show more</button>}
         </section>
       )}
-      <p class="fine">Eider works from the times you enter. It doesn’t measure sleep or sleep stages, and it isn’t a medical device. If sleep is troubling you, talk to a doctor.</p>
+      <p class="fine">This works from the times you enter. It doesn’t measure sleep or sleep stages, and it isn’t a medical device. If sleep is troubling you, talk to a doctor.</p>
       {edit && <SleepSheet date={edit} onClose={() => setEdit(null)} />}
     </div>
   );

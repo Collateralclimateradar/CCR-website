@@ -203,7 +203,7 @@ test('backs up, erases and restores; refuses a bad file; makes reminders', async
     return { name: d.suggestedFilename(), text: readFileSync(await d.path(), 'utf8') };
   };
   const backup = await get('Save a backup');
-  expect(backup.name).toBe('eider-backup-2026-12-30.json');
+  expect(backup.name).toBe('habits-and-sleep-backup-2026-12-30.json');
   await expect(page.getByText('Last backup today.')).toBeVisible();
   expect((await get('Export habits as CSV')).text).toContain('Read a few pages,Mind,1');
   expect((await get(/Get calendar file/)).text).toContain('SUMMARY:Wind down for bed');

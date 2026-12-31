@@ -47,7 +47,7 @@ export class Store {
       });
       this.set({ ...j, phase: 'ready', mode: 'saved', where: this.repo.where });
     } catch (e) {
-      console.error('Eider could not open its storage', e);
+      console.error('Could not open its storage', e);
       this.repo = null;
       this.set({ phase: 'ready', mode: 'memory' });
     }
@@ -83,7 +83,7 @@ export class Store {
       const batch = this.pending;
       this.pending = [];
       try { await repo.save(batch); } catch (e) {
-        console.error('Eider could not save', e);
+        console.error('Could not save', e);
         this.set({ saveFailed: true });
       }
     }

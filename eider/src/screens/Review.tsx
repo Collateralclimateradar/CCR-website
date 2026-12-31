@@ -196,12 +196,12 @@ function Patterns() {
     <section class="chart-block">
       <h2>Habits and sleep</h2>
       {connections.length ? <><p class="sub">These tend to happen together. That isn’t proof that one causes the other, but it may be worth trying for yourself.</p><InsightList list={connections} /></>
-        : ready.ready ? <p class="lede">No clear link between your habits and your sleep so far. Eider only shows one when chance is an unlikely explanation.</p>
-        : <div class="gather"><p class="lede">Eider looks for links once there are at least {ready.needed} nights alongside your habits. You have {ready.nights}.</p>
+        : ready.ready ? <p class="lede">No clear link between your habits and your sleep so far. One only appears here when chance is an unlikely explanation.</p>
+        : <div class="gather"><p class="lede">Links are checked once there are at least {ready.needed} nights alongside your habits. You have {ready.nights}.</p>
           <div class="gather-row" aria-hidden="true">{Array.from({ length: ready.needed }, (_, i) => <Patch key={i} color="slate" status={i < ready.nights ? 'done' : 'missed'} size="s" />)}</div></div>}
     </section>
     {of('pattern').length > 0 && <section class="chart-block"><h2>Regular patterns</h2><InsightList list={of('pattern')} /></section>}
     <section class="chart-block"><h2>Lately</h2>{of('change', 'milestone').length ? <InsightList list={of('change', 'milestone')} /> : <p class="lede">No marked changes in the last two weeks.</p>}</section>
-    <p class="fine">Eider compares many things, so it discounts results that could easily be chance, and leaves out differences too small to matter. It does this in the page, without sending your records to anyone.</p>
+    <p class="fine">This compares many things, so it discounts results that could easily be chance, and leaves out differences too small to matter. It does this in the page, without sending your records to anyone.</p>
   </>;
 }

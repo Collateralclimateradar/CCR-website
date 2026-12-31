@@ -3,7 +3,7 @@ import type { DayStatus } from '../domain/habits';
 import { HabitIcon } from './icons';
 
 /**
- * The patch is Eider's one recurring shape: a habit's token, a day in a history,
+ * The patch is the page's one recurring shape: a habit's token, a day in a history,
  * and a square of the quilt. A kept one is filled and stitched round the edge.
  */
 export function Patch({ color, icon, status, fill = 0, size = 'm' }: {

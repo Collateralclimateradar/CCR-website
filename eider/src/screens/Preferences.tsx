@@ -11,7 +11,7 @@ import { Confirm, Field, Segmented, Stepper, Switch, toast } from '../ui/control
 import { saveFile } from '../ui/files';
 
 export async function pickBackup(file: File): Promise<Journal | string> {
-  if (file.size > 30_000_000) return 'This file is too large to be an Eider backup.';
+  if (file.size > 30_000_000) return 'This file is too large to be a backup from this page.';
   try { return fromBackup(await file.text()); } catch (e) { return e instanceof BackupError ? e.message : 'This file couldn’t be read.'; }
 }
 
@@ -29,7 +29,7 @@ export function Preferences() {
     return ok;
   };
   const backup = async () => {
-    if (await save(`eider-backup-${today}.json`, toBackup(j), 'application/json')) store.setSettings({ lastBackup: today });
+    if (await save(`habits-and-sleep-backup-${today}.json`, toBackup(j), 'application/json')) store.setSettings({ lastBackup: today });
   };
   const timed = habits.filter((h) => h.reminder && !h.archivedOn);
   const cal = buildCalendar(j, today, { bedtime });
@@ -57,10 +57,10 @@ export function Preferences() {
       </section>
 
       <section><h2>Reminders</h2>
-        <p class="prose">A web page can’t reliably wake your phone or iPad, but your calendar can. Eider makes a calendar file with a repeating alert for each habit that has a reminder time. Open it and choose Add All.</p>
+        <p class="prose">A web page can’t reliably wake your phone or iPad, but your calendar can. This makes a calendar file with a repeating alert for each habit that has a reminder time. Open it and choose Add All.</p>
         <Switch label="Include a wind-down alert" hint="Half an hour before the bedtime your goal suggests" checked={bedtime} onChange={setBedtime} />
         <p class="hint">{timed.length ? `Habits with a reminder: ${timed.map((h) => h.name).join(', ')}.` : 'No habit has a reminder time yet. Set one when editing a habit.'} If you change times later, delete the old events and add a new file.</p>
-        <button type="button" class="btn" disabled={!cal.events} onClick={() => save('eider-reminders.ics', cal.text, 'text/calendar')}>Get calendar file{cal.events > 0 && ` (${plural(cal.events, 'alert')})`}</button>
+        <button type="button" class="btn" disabled={!cal.events} onClick={() => save('habit-reminders.ics', cal.text, 'text/calendar')}>Get calendar file{cal.events > 0 && ` (${plural(cal.events, 'alert')})`}</button>
       </section>
 
       <section><h2>Display</h2>
@@ -87,15 +87,15 @@ export function Preferences() {
         <p class="hint">{example ? 'Close the example to back up or restore your own journal.' : ago === null ? 'No backup saved yet.' : ago === 0 ? 'Last backup today.' : `Last backup ${plural(ago, 'day')} ago.`}</p>
         {error && <p class="error" role="alert">{error}</p>}
         <div class="btn-row">
-          <button type="button" class="btn" onClick={() => save(`eider-sleep-${today}.csv`, sleepCSV(j), 'text/csv')}>Export sleep as CSV</button>
-          <button type="button" class="btn" onClick={() => save(`eider-habits-${today}.csv`, habitsCSV(j), 'text/csv')}>Export habits as CSV</button>
+          <button type="button" class="btn" onClick={() => save(`sleep-${today}.csv`, sleepCSV(j), 'text/csv')}>Export sleep as CSV</button>
+          <button type="button" class="btn" onClick={() => save(`habits-${today}.csv`, habitsCSV(j), 'text/csv')}>Export habits as CSV</button>
         </div>
         <div class="btn-row">
           {!example && <button type="button" class="btn" onClick={() => { store.showExample(exampleJournal(today)); location.hash = '#today'; }}>See the example journal</button>}
           {!example && <button type="button" class="btn btn-quiet-danger" onClick={() => setErase(true)}>Erase everything</button>}
         </div>
       </section>
-      <p class="fine">Eider is a journal, not a medical device. Icons by Lucide (ISC). Wix Madefor type (OFL).</p>
+      <p class="fine">This is a journal, not a medical device. Icons by Lucide (ISC). Wix Madefor type (OFL).</p>
 
       {incoming && (
         <Confirm title="Replace your journal?" action="Replace"

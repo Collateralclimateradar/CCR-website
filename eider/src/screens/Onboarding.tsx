@@ -50,7 +50,7 @@ export function Onboarding() {
     <main class="welcome">
       <Cover />
       <div class="welcome-text">
-        <p class="brand"><Mark />Eider</p>
+        <p class="brand"><Mark /></p>
         <h1>Sleep well. Keep small promises.</h1>
         <p>A quiet journal for your habits and your nights. Each day you keep something adds a patch. A quilt with gaps in it still keeps you warm.</p>
         <div class="btn-row">
@@ -72,7 +72,7 @@ export function Onboarding() {
 
   return (
     <main class="setup">
-      <p class="brand"><Mark />Eider</p>
+      <p class="brand"><Mark /></p>
       {step === 1 ? <>
         <h1 tabIndex={-1} ref={head}>What would you like to keep up?</h1>
         <p class="lede">One or two is plenty. Everything can be changed later.</p>

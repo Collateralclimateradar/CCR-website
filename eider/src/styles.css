@@ -108,9 +108,8 @@ main:focus, h1:focus { outline: none; }
 main { outline: none; }
 .shell > main { max-width: 1120px; margin: 0 auto; padding: calc(22px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) 48px max(18px, env(safe-area-inset-left, 0px)); }
 .nav { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(5, 1fr); padding: 0 6px var(--safe-b); background: var(--down); border-top: 1px solid var(--line); }
-.nav a:not(.brand) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: var(--nav-h); font-size: 0.72rem; font-weight: 540; color: var(--ink-2); text-decoration: none; }
+.nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: var(--nav-h); font-size: 0.72rem; font-weight: 540; color: var(--ink-2); text-decoration: none; }
 .nav a[aria-current] { color: var(--nape); font-weight: 680; }
-.nav .brand { display: none; }
 .banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; margin-bottom: 22px; padding: 10px 16px; border-radius: 12px; background: var(--press); font-size: 0.92rem; }
 .banner button { font-weight: 620; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
 .banner.warn { background: color-mix(in oklab, var(--bill) 22%, var(--down)); }
@@ -443,10 +442,8 @@ td, th { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); vertic
   .shell { padding-bottom: 0; padding-inline-start: 88px; }
   .shell > main { padding: calc(34px + env(safe-area-inset-top, 0px)) 34px 64px; }
   .nav { inset: 0 auto 0 0; width: 88px; display: flex; flex-direction: column; gap: 4px; padding: calc(24px + env(safe-area-inset-top, 0px)) 8px 20px; border: 0; background: none; }
-  .nav .brand { display: grid; justify-items: center; margin-bottom: 20px; }
-  .nav .brand span { display: none; }
-  .nav a:not(.brand) { border-radius: 14px; min-height: 60px; }
-  .nav a:not(.brand):hover { background: var(--press); }
+  .nav a { border-radius: 14px; min-height: 60px; }
+  .nav a:hover { background: var(--press); }
   .nav a[aria-current] { background: var(--press); }
   .nav .nav-prefs { margin-top: auto !important; }
   .toaster { bottom: 28px; padding-inline-start: 104px; }
@@ -470,9 +467,7 @@ td, th { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); vertic
   .shell { padding-inline-start: 208px; }
   .shell > main { padding-inline: 48px; }
   .nav { width: 208px; padding-inline: 16px; }
-  .nav .brand { display: flex; padding-inline: 12px; margin-bottom: 26px; }
-  .nav .brand span { display: inline; }
-  .nav a:not(.brand) { flex-direction: row; justify-content: flex-start; gap: 13px; min-height: 48px; padding-inline: 14px; font-size: 1rem; }
+  .nav a { flex-direction: row; justify-content: flex-start; gap: 13px; min-height: 48px; padding-inline: 14px; font-size: 1rem; }
   .toaster { padding-inline-start: 224px; }
   .compare .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .strip { grid-template-columns: repeat(21, 14px); }

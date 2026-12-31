@@ -37,7 +37,7 @@ function firstDay(s: Schedule, planFrom: ISODate, today: ISODate): ISODate {
 
 export function buildCalendar(j: Journal, today: ISODate, opts: { bedtime: boolean; stamp?: Date }): { text: string; events: number } {
   const stamp = (opts.stamp ?? new Date()).toISOString().replace(/[-:]|\.\d+/g, '');
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Eider//Reminders//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Eider reminders'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Habits and sleep//Reminders//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Habits and sleep'];
   let events = 0;
   const add = (uid: string, title: string, note: string, date: ISODate, at: number, rule: string) => {
     events++;

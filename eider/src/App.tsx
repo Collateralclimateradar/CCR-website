@@ -51,13 +51,12 @@ export function App() {
     <div class="shell">
       <a class="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')!.focus(); }}>Skip to content</a>
       <nav class="nav" aria-label="Main">
-        <a class="brand" href="#today" aria-label="Eider, Today"><Mark /><span>Eider</span></a>
         {NAV.map(({ id, label, Icon }) => <a key={id} href={`#${id}`} aria-current={here === id ? 'page' : undefined}><Icon size={22} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span></a>)}
         <a class="nav-prefs" href="#preferences" aria-current={here === 'preferences' ? 'page' : undefined}><Settings2 size={22} strokeWidth={1.8} aria-hidden="true" /><span>Preferences</span></a>
       </nav>
       <main id="main" tabIndex={-1}>
         {s.mode === 'example' && <div class="banner"><span>This is an example with invented records. Changes here aren’t kept.</span><button type="button" onClick={() => { store.leaveExample(); location.hash = ''; }}>Close the example</button></div>}
-        {s.mode === 'memory' && <div class="banner warn" role="alert"><span>Eider can’t reach its storage, so anything you enter now will be lost when you close the page. Reload to try again, and check that you’re signed in and not browsing privately.</span></div>}
+        {s.mode === 'memory' && <div class="banner warn" role="alert"><span>This page can’t reach its storage, so anything you enter now will be lost when you close the page. Reload to try again, and check that you’re signed in and not browsing privately.</span></div>}
         {s.saveFailed && <div class="banner warn" role="alert"><span>Your latest changes couldn’t be saved. Keep this page open and check your connection.</span><button type="button" onClick={store.retrySave}>Try again</button></div>}
         {screen}
       </main>

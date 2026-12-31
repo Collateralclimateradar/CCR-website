@@ -15,8 +15,8 @@ const full = () => {
 describe('backup', () => {
   it('comes back exactly as it was', () => { expect(fromBackup(toBackup(full()))).toEqual(full()); });
   it('refuses damaged files and says where', () => {
-    expect(() => fromBackup('nope')).toThrow(/isn’t an Eider backup/);
-    expect(() => fromBackup('{"app":"other"}')).toThrow(/isn’t an Eider backup/);
+    expect(() => fromBackup('nope')).toThrow(/isn’t a backup from this page/);
+    expect(() => fromBackup('{"app":"other"}')).toThrow(/isn’t a backup from this page/);
     const edit = (f: (o: any) => void) => { const o = JSON.parse(toBackup(full())); f(o); return () => fromBackup(JSON.stringify(o)); };
     expect(edit((o) => { o.version = 2; })).toThrow(/newer version/);
     expect(edit((o) => { o.entries[1].date = '2026-02-31'; })).toThrow(/entry 2/);

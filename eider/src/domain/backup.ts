@@ -11,7 +11,7 @@ export const LIMITS = { name: 60, cue: 80, unit: 20, category: 30, note: 1000, t
 
 export function toBackup(j: Journal): string {
   return JSON.stringify(
-    { app: 'eider', version: 1, savedAt: new Date().toISOString(), settings: j.settings, habits: j.habits, entries: [...j.entries.values()], sleep: [...j.sleep.values()] },
+    { app: 'habits-and-sleep', version: 1, savedAt: new Date().toISOString(), settings: j.settings, habits: j.habits, entries: [...j.entries.values()], sleep: [...j.sleep.values()] },
     null, 1,
   );
 }
@@ -22,10 +22,10 @@ type Obj = Record<string, unknown>;
 /** Reads a backup file, checking every field, since the file may be damaged or edited by hand. */
 export function fromBackup(text: string): Journal {
   let raw: unknown;
-  try { raw = JSON.parse(text); } catch { throw new BackupError('This file isn’t an Eider backup.'); }
+  try { raw = JSON.parse(text); } catch { throw new BackupError('This file isn’t a backup from this page.'); }
   const root = obj(raw, 'file');
-  if (root.app !== 'eider') throw new BackupError('This file isn’t an Eider backup.');
-  if (root.version !== 1) throw new BackupError('This backup was made by a newer version of Eider.');
+  if (root.app !== 'habits-and-sleep' && root.app !== 'eider') throw new BackupError('This file isn’t a backup from this page.');
+  if (root.version !== 1) throw new BackupError('This backup was made by a newer version of this page.');
 
   const habits = list(root.habits, 'habits').map(habit);
   const ids = new Set(habits.map((h) => h.id));

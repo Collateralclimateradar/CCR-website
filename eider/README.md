@@ -1,4 +1,4 @@
-# Eider
+# Habits and sleep
 
 A private habit and sleep journal for one person, built as a single HTML page.
 
